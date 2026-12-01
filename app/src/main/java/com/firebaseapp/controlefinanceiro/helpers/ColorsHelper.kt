@@ -27,6 +27,7 @@ class ColorsHelper(context: Context) {
             }
         }
 
+    val colors = chartColors
 
     @Composable
     fun colorByName(colorName: String): Color = chartColors[colorName] ?: Color.Transparent

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -31,8 +30,7 @@ import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    navigateExpenseCategories: () -> Unit,
-    navigateIncomeCategories: () -> Unit,
+    navigateToCategories: () -> Unit,
     dataStoreViewModel: DataStoreViewModel = viewModel(factory = ViewModelProviders.Factory)
 ) {
 
@@ -55,7 +53,7 @@ fun SettingsScreen(
 
         Card(Modifier.fillMaxWidth()) {
             Box(Modifier.fillMaxWidth().clickable {
-                navigateExpenseCategories()
+                navigateToCategories()
             }) {
                 Text(
                     "Edit expense categories",
@@ -71,7 +69,7 @@ fun SettingsScreen(
 
             HorizontalDivider()
             Box(Modifier.fillMaxWidth().clickable {
-                navigateExpenseCategories()
+                navigateToCategories()
             }) {
                 Text(
                     "Edit income categories",

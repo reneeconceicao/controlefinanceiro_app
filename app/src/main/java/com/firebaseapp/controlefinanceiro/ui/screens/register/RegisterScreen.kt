@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -35,6 +36,8 @@ import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -65,9 +68,11 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -75,11 +80,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -91,6 +97,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -200,14 +207,23 @@ fun RegisterScreenBody(
     navigateCamera: () -> Unit,
     resultForCamera: String?,
     images: List<String> = mutableListOf(),
+    isEditingDeletedCategoryFlag: Boolean = false
 ) {
 
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
 
+    var showFieldsOnUnselectedCategory by rememberSaveable { mutableStateOf(isEditingDeletedCategoryFlag) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showPhotoOptionsDialog by rememberSaveable { mutableStateOf(false) }
     var showPhotosDialog by rememberSaveable { mutableStateOf(false) }
+
+    var surfaceHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+
+    val bottomPadding = with(density) {
+        surfaceHeight.toDp()
+    }
 
     val launcher = rememberLauncherForActivityResult(
         contract =
@@ -312,6 +328,7 @@ fun RegisterScreenBody(
                                 categoryColor = ""
                             )
                         )
+                        showFieldsOnUnselectedCategory = false
                     }
                 }
 
@@ -369,6 +386,8 @@ fun RegisterScreenBody(
                     }
                 }
 
+
+
                 HorizontalPager(
                     state = pagerState,
                 ) { page ->
@@ -378,8 +397,13 @@ fun RegisterScreenBody(
                         registerUiState = registerUiState,
                         categoriesExpense = categoriesExpense,
                         categoriesIncome = categoriesIncome,
-                        onUpdate = onUpdate,
-                        navigateCategories = navigateCategories
+                        onUpdate = {
+                            onUpdate(it)
+                            showFieldsOnUnselectedCategory = false
+                        },
+                        navigateCategories = navigateCategories,
+                        surfaceHeight = surfaceHeight,
+                        paddingHeight = bottomPadding
                     )
 
                 }
@@ -387,7 +411,7 @@ fun RegisterScreenBody(
 
 
             AnimatedVisibility(
-                visible = registerUiState.details.currentCategoryId != 0,
+                visible = registerUiState.details.currentCategoryId != 0 || showFieldsOnUnselectedCategory,
                 modifier = Modifier.align(
                     Alignment.BottomCenter,
                 ),
@@ -398,12 +422,20 @@ fun RegisterScreenBody(
                     targetOffsetY = { it }
                 )
             ) {
+                DisposableEffect(Unit) {
+                    onDispose {
+                        surfaceHeight = 0
+                    }
+                }
                 Surface(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = paddingSmall())
                         .fillMaxWidth()
-                        .imePadding(),
+                        .imePadding()
+                        .onSizeChanged {
+                            surfaceHeight = it.height
+                        },
 
                     shape = RoundedCornerShape(
                         topStart = 20.dp,
@@ -467,12 +499,38 @@ fun CategoryGrid(
     categoriesIncome: List<Category> = listOf(),
     onUpdate: (RegisterDetails) -> Unit,
     navigateCategories: (Int) -> Unit,
+    surfaceHeight: Int,
+    paddingHeight: Dp,
 ) {
+    val gridState = rememberLazyGridState()
+    var selectedIndex by remember { mutableStateOf(0) }
+
+    LaunchedEffect(selectedIndex, surfaceHeight) {
+        val itemInfo = gridState.layoutInfo.visibleItemsInfo
+            .firstOrNull { it.index == selectedIndex }
+
+        val viewportHeight = gridState.layoutInfo.viewportSize.height
+        val availableHeight = viewportHeight - surfaceHeight
+
+        val itemHeight = itemInfo?.size?.height ?: 0
+
+        val offset = - (availableHeight / 2 - itemHeight / 2)
+
+        gridState.animateScrollToItem(
+            index = selectedIndex,
+            scrollOffset = offset
+        )
+    }
+
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 96.dp),
-        modifier = Modifier.fillMaxSize()
+        state = gridState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            bottom = paddingHeight
+        )
     ) {
-        items(if (categoriesType == 0) categoriesExpense else categoriesIncome) { category ->
+        itemsIndexed(if (categoriesType == 0) categoriesExpense else categoriesIncome) { index, category ->
 
             Column(
                 modifier = Modifier
@@ -481,7 +539,7 @@ fun CategoryGrid(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) {
-
+                        selectedIndex = index
                         onUpdate(
                             registerUiState.details.copy(
                                 currentCategoryId = category.id,
@@ -494,69 +552,12 @@ fun CategoryGrid(
                     },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (registerUiState.details.currentCategoryId == category.id) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(
-                            paddingTiny()
-                        )
-                    ) {
-                        Box(
-                            Modifier
 
-                                .background(
-                                    color = colorResource(R.color.yellow),
-                                    shape = CircleShape
-                                )
-                        ) {
-                            Column(
-                                Modifier
-                                    .padding(paddingDefault())
-                                    .size(24.dp)
-                            ) {
-                                Icon(
-                                    painter = IconsHelper.iconByName(category.categoryIcon),
-                                    contentDescription = "",
-                                    tint = Color.Black
-                                )
-                            }
-                        }
-                        Text(category.categoryName)
-                    }
-                } else {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(
-                            paddingTiny()
-                        )
-                    ) {
-                        Box(
-                            Modifier
-
-                                .background(
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = CircleShape
-                                )
-                        ) {
-                            Column(
-                                Modifier
-                                    .padding(paddingDefault())
-                                    .size(24.dp)
-                            ) {
-                                Icon(
-                                    painter = IconsHelper.iconByName(category.categoryIcon),
-                                    contentDescription = "",
-
-
-                                    //colorFilter = ColorFilter.tint(Color.Blue)
-                                )
-
-
-                            }
-                        }
-                        Text(category.categoryName)
-                    }
-                }
+                val selected = registerUiState.details.currentCategoryId == category.id
+                CategoryItemSelection(
+                    category = category,
+                    selected = selected
+                )
             }
         }
 
@@ -826,80 +827,40 @@ fun FieldsCalculator(
 
 }
 
+@Composable
+fun CategoryItemSelection(
+    category: Category,
+    selected: Boolean
+) {
 
-//@Composable
-//fun CategoryPickerField(
-//    categoryId: Int = 0,
-//    categoryName: String = "",
-//    categoryIcon: String = "",
-//    onClick: () -> Unit,
-//    onRemoveCategory: () -> Unit
-//) {
-//
-//    Box(
-//        Modifier
-//            .fillMaxWidth()
-//            .clip(RoundedCornerShape(paddingDefault()))
-//            .padding(paddingSmall())
-//            .padding(top = paddingDefault())
-//            .border(
-//                0.5.dp,
-//                Color.Gray,
-//                RoundedCornerShape(paddingSmall())
-//            )
-//            .clickable(
-//                indication = null,
-//                interactionSource = remember { MutableInteractionSource() })
-//            {
-//                onClick()
-//            }
-//
-//    ) {
-//        Spacer(
-//            Modifier
-//                .padding(vertical = paddingExtraLarge() + paddingDefault())
-//        )
-//
-//        Text(
-//            stringResource(R.string.select_a_category),
-//            Modifier
-//                .align(Alignment.TopStart)
-//                .padding(paddingSmall()),
-//        )
-//
-//        if (categoryId != 0) {
-//            Button(
-//                onClick = onRemoveCategory,
-//                Modifier.align(Alignment.TopEnd),
-//                colors = ButtonDefaults.buttonColors(
-//                    contentColor = Color.Red,
-//                    containerColor = Color.Transparent
-//                ),
-//                shape = CircleShape
-//            ) {
-//                Icon(imageVector = Icons.Outlined.RemoveCircleOutline, "")
-//            }
-//        }
-//
-//        Row(
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .align(Alignment.Center)
-//                .offset(y = paddingDefault())
-//                .padding(paddingDefault()),
-//
-//            horizontalArrangement = Arrangement.Center,
-//            verticalAlignment = Alignment.CenterVertically
-//
-//        ) {
-//
-//
-//            Text(
-//                categoryName.ifEmpty { stringResource(R.string.no_category) },
-//                fontWeight = FontWeight.SemiBold
-//            )
-//
-//        }
-//
-//    }
-//}
+    val color = if (selected) colorResource(R.color.yellow) else MaterialTheme.colorScheme.surfaceVariant
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(
+            paddingTiny()
+        )
+    ) {
+        Box(
+            Modifier
+
+                .background(
+                    color = color,
+                    shape = CircleShape
+                )
+        ) {
+            Column(
+                Modifier
+                    .padding(paddingDefault())
+                    .size(24.dp)
+            ) {
+                Icon(
+                    painter = IconsHelper.iconByName(category.categoryIcon),
+                    contentDescription = "",
+                    tint = Color.Black
+                )
+            }
+        }
+        Text(category.categoryName.trim(), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }
+}

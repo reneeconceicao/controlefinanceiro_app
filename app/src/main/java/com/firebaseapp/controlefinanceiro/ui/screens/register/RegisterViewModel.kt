@@ -53,22 +53,6 @@ class RegisterViewModel(
         RegisterUiState(details = RegisterDetails(selectedOption = initialOption ?: 0))
     )
 
-    val categoriesExpense: StateFlow<List<Category>> = categoryRepository.getCategoriesByTypeStream(
-        CategoryType.Expense
-    ).stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5000L),
-        emptyList()
-    )
-
-    var categoriesIncome: StateFlow<List<Category>> = categoryRepository.getCategoriesByTypeStream(
-        CategoryType.Income
-    ).stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5000L),
-        emptyList()
-    )
-
     fun updateUiState(details: RegisterDetails) {
         this.registerState.value = details
         Log.d("TAG", "updateUiState: ${details.images}")

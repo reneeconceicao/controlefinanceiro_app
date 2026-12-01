@@ -5,7 +5,6 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.firebaseapp.controlefinanceiro.ui.screens.budgets.BudgetScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.graphics.GraphicsScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.home.HomeScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.reports.ReportScreen
@@ -20,7 +19,6 @@ fun MenuNavHost(
     navigateToEdit: (Int) -> Unit,
     navigateToEditRecurring: (Int, Long?) -> Unit,
     navigateExpenseCategories: () -> Unit,
-    navigateIncomeCategories: () -> Unit,
 ) {
     NavHost(
         navController,
@@ -41,9 +39,7 @@ fun MenuNavHost(
                     MenuDestination.GRAPHICS -> GraphicsScreen(modifier = modifier)
                     MenuDestination.SETTINGS -> SettingsScreen(
                         modifier = modifier,
-                        navigateExpenseCategories = navigateExpenseCategories,
-                        navigateIncomeCategories = navigateIncomeCategories
-
+                        navigateToCategories = navigateExpenseCategories,
                     )
                 }
             }

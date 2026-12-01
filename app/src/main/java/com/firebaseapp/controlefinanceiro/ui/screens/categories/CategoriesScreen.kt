@@ -1,0 +1,299 @@
+package com.firebaseapp.controlefinanceiro.ui.screens.categories
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.firebaseapp.controlefinanceiro.R
+import com.firebaseapp.controlefinanceiro.data.entities.Category
+import com.firebaseapp.controlefinanceiro.data.entities.CategoryType
+import com.firebaseapp.controlefinanceiro.defaults.paddingDefault
+import com.firebaseapp.controlefinanceiro.defaults.paddingLarge
+import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
+import com.firebaseapp.controlefinanceiro.helpers.ColorsHelper
+import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
+import com.firebaseapp.controlefinanceiro.ui.screens.home.CategoryContainer
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoriesScreen(
+    navigateAddCategory: (Int) -> Unit,
+    navigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: CategoriesViewModel = viewModel(factory = ViewModelProviders.Factory),
+) {
+
+    val homeUiState = viewModel.categoriesUiState.collectAsState()
+    var currentOption by remember { mutableIntStateOf(0) }
+
+    Scaffold(
+        modifier = modifier
+            .fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeDrawing,
+        topBar = {
+            TopAppBar(
+                windowInsets = TopAppBarDefaults.windowInsets,
+                title = {
+                    Text(
+                        stringResource(R.string.expense_categories),
+                        color = MaterialTheme.colorScheme.background
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = navigateBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            stringResource(R.string.back),
+                            tint = MaterialTheme.colorScheme.background
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    navigateAddCategory(currentOption)
+                },
+                modifier = Modifier.padding(bottom = paddingLarge())
+            ) {
+                Row(
+                    Modifier.padding(horizontal = paddingDefault(), vertical = paddingSmall()),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(imageVector = Icons.Default.Add, contentDescription = "")
+                    Text(stringResource(R.string.add_category))
+                }
+            }
+
+
+        }) { innerPadding ->
+        AnimatedVisibility(visible = !viewModel.loading, enter = fadeIn()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
+                    .imePadding()
+            ) {
+
+                CategoriesList(
+                    categoriesUiState = homeUiState.value,
+                    onEditNavigate = {
+                        viewModel.deleteCategory(it)
+                    },
+                    onChangePage = { currentOption = it },
+                )
+            }
+        }
+    }
+
+}
+
+@Composable
+fun CategoriesList(
+    categoriesUiState: CategoriesUiState,
+    onEditNavigate: (Category) -> Unit,
+    onChangePage: (Int) -> Unit,
+) {
+
+    val context = LocalContext.current
+    val expenseList = categoriesUiState.expenseList
+    val incomeList = categoriesUiState.incomeList
+
+    val options = listOf(
+        stringResource(R.string.expenses),
+        stringResource(R.string.incomes)
+    )
+    val pagerState = rememberPagerState(
+        initialPage = categoriesUiState.initialOption,
+        pageCount = { 2 })
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(pagerState.currentPage) {
+        onChangePage(pagerState.currentPage)
+    }
+
+    PrimaryTabRow(
+        pagerState.currentPage,
+        Modifier
+            .background(Color.Transparent)
+            .navigationBarsPadding(),
+            //.padding(vertical = paddingDefault()),
+        indicator = {
+            TabRowDefaults.PrimaryIndicator(
+                modifier = Modifier
+                    .tabIndicatorOffset(
+                        selectedTabIndex = pagerState.currentPage,
+                        matchContentSize = false
+                    ),
+                width = Dp.Unspecified
+            )
+        },
+        divider = {
+        }
+    ) {
+
+
+        options.forEachIndexed { index, string ->
+            val selected = pagerState.currentPage == index
+            Tab(selected, onClick = {
+                scope.launch {
+                    pagerState.animateScrollToPage(index)
+                }
+            }, modifier = Modifier
+                .background(MaterialTheme.colorScheme.background)
+                .padding()) {
+                Text(
+                    string,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.padding(vertical = paddingDefault())
+                )
+            }
+        }
+    }
+
+
+
+    HorizontalPager(
+        state = pagerState,
+        modifier = Modifier.fillMaxSize(),
+        verticalAlignment = Alignment.Top
+    ) { page ->
+
+        val target = if (page == 0) expenseList else incomeList
+        if (target.isEmpty()) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Text(
+                    stringResource(R.string.no_categories_found),
+                    Modifier
+                        .padding(paddingLarge())
+                        .padding(top = paddingLarge())
+                        .fillMaxWidth(),
+                    fontSize = 24.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+        } else {
+            LazyColumn(contentPadding = PaddingValues(bottom = 120.dp)) {
+
+
+                items(items = target) { category ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+
+                                onEditNavigate(category)
+                            }
+
+                    ) {
+
+                        val icon = category.categoryIcon
+
+                        val color = ColorsHelper(context).colorByName(
+                            category.categoryColor
+                        )
+
+                        Row(
+                            Modifier.padding(start = paddingDefault()),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+
+
+                            CategoryContainer(
+                                categoryIcon = icon,
+                                color = color,
+                                type = CategoryType.Income,
+                                hasPhotos = false
+                            )
+
+
+                            Text(
+                                category.categoryName,
+                                Modifier
+                                    .padding(paddingDefault())
+
+                                    .padding(vertical = paddingSmall()),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+
+                                )
+                        }
+                        HorizontalDivider(
+                            Modifier,
+                            DividerDefaults.Thickness,
+                            DividerDefaults.color
+                        )
+                    }
+
+                }
+            }
+        }
+
+    }
+
+
+}

@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.Flow
 class CategoryRepository(private val categoryDao: CategoryDao) {
      fun getAllCategoryStream(query: String): Flow<List<Category>> = categoryDao.getAllCategories(query)
 
+     suspend fun getAllCategoryAsync(query: String): List<Category> = categoryDao.getAllCategoriesAsync(query)
+
      fun getCategoriesByTypeStream(type: CategoryType): Flow<List<Category>> = categoryDao.getCategoriesByType(type)
 
      fun getCategoryStream(id: Int): Flow<Category?> = categoryDao.getCategory(id)

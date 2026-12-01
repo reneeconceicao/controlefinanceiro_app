@@ -117,12 +117,12 @@ class EditViewModel(
         var currentCategoryName = state.categoryName
         var currentCategoryIcon = state.categoryIcon
 
-        val categories = categoriesExpense + categoriesIncome
-        if (!categories.map { it.id }.contains(state.currentCategoryId)) {
-            currentCategoryId = 0
-            currentCategoryName = ""
-            currentCategoryIcon = ""
-        }
+//        val categories = categoriesExpense + categoriesIncome
+//        if (!categories.map { it.id }.contains(state.currentCategoryId)) {
+//            currentCategoryId = 0
+//            currentCategoryName = ""
+//            currentCategoryIcon = ""
+//        }
 
         RegisterUiState(
             details = state.copy(

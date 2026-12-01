@@ -76,6 +76,14 @@
     <string name="months">Months</string>
     <string name="summary">Summary</string>
     <string name="repeating_every_month">Repeating every month</string>
+    <string name="expense_categories">Expense categories</string>
+    <string name="income_categories">Income categories</string>
+    <string name="add_category">Add category</string>
+    <string name="no_categories_found">No categories found</string>
+    <string name="category_name">Category name</string>
+    <string name="enter_the_category_name">Enter the category name</string>
+    <string name="enter_the_category_name_please">Enter the category name please</string>
+    <string name="this_name_is_already_being_used_by_another_category">This name is already being used by another category</string>
 
 
 </resources>

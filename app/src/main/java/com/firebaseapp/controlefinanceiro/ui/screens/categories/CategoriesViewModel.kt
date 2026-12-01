@@ -1,8 +1,10 @@
 package com.firebaseapp.controlefinanceiro.ui.screens.categories
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.firebaseapp.controlefinanceiro.data.entities.Category
@@ -14,30 +16,39 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class ExpenseCategoriesViewModel(
+class CategoriesViewModel(
     private val categoryRepository: CategoryRepository,
     private val budgetRepository: BudgetRepository,
     private val wordRepository: WordRepository,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+
+    val initialOption = savedStateHandle.get<Int?>("categoryType")
 
     var loading by mutableStateOf(true)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val categoriesUiState: StateFlow<CategoriesUiState> =
-        categoryRepository.getCategoriesByTypeStream(CategoryType.Expense)
-            .map { list ->
-                loading = false
-                CategoriesUiState(list = list)
-            }.stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
-                initialValue = CategoriesUiState()
-            )
+    val categoriesUiState: StateFlow<CategoriesUiState> = combine(
+        categoryRepository.getCategoriesByTypeStream(CategoryType.Expense),
+        categoryRepository.getCategoriesByTypeStream(CategoryType.Income)
+    ) { expenses, incomes ->
+        expenses to incomes
+    }
+        .map { (expenses, incomes) ->
+            loading = false
+            Log.d("TAG", "initial: $initialOption ")
+            CategoriesUiState(expenseList = expenses, incomeList = incomes, initialOption = initialOption ?: 0)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
+            initialValue = CategoriesUiState(initialOption = initialOption ?: 0)
+        )
 
     fun updateCategory(category: Category) {
         viewModelScope.launch {
@@ -72,5 +83,7 @@ class ExpenseCategoriesViewModel(
 }
 
 data class CategoriesUiState(
-    val list: List<Category> = listOf(),
+    val expenseList: List<Category> = listOf(),
+    val incomeList: List<Category> = listOf(),
+    val initialOption: Int = 0
 )

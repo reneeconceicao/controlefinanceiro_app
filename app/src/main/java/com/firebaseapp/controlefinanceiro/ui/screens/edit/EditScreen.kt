@@ -65,7 +65,7 @@ fun EditScreen(
                         IconButton(onClick = navigateBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                "Back",
+                                stringResource(R.string.back),
                                 tint = MaterialTheme.colorScheme.background
                             )
                         }
@@ -128,6 +128,7 @@ fun EditScreen(
                     navigateCategories = navigateCategories,
                     navigateCamera = navigateCamera,
                     resultForCamera = resultForCamera,
+                    isEditingDeletedCategoryFlag = true
                 )
 
 

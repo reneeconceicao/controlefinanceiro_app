@@ -29,6 +29,9 @@ interface CategoryDao {
     @Query("SELECT * from categories WHERE categoryName LIKE :query ORDER BY position ASC")
     fun getAllCategories(query: String) : Flow<List<Category>>
 
+    @Query("SELECT * from categories WHERE categoryName LIKE :query ORDER BY position ASC")
+    suspend fun getAllCategoriesAsync(query: String) : List<Category>
+
 
 
 }

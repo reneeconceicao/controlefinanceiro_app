@@ -13,7 +13,9 @@ enum class AppDestination(
 
     EDIT_RECURRING(route = "edit_recurring", routeWithArgs = "edit_recurring/{wordId}/{occurrenceIndex}"),
 
-    EXPENSE_CATEGORIES(route = "expense_categories", routeWithArgs = "expense_categories/{categoryType}"),
+    CATEGORIES(route = "expense_categories", routeWithArgs = "expense_categories/{categoryType}"),
 
-    INCOME_CATEGORIES(route = "income_categories", routeWithArgs = "income_categories/{categoryType}")
+    REGISTER_CATEGORY(route = "register_category", routeWithArgs = "register_category/{categoryType}"),
+
+    EDIT_CATEGORY(route = "edit_category", routeWithArgs = "edit_category/{categoryId}")
 }

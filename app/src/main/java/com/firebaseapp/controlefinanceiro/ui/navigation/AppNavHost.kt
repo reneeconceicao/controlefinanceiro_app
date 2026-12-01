@@ -1,6 +1,5 @@
 package com.firebaseapp.controlefinanceiro.ui.navigation
 
-import android.appwidget.AppWidgetManager
 import android.util.Log
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -8,19 +7,15 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.platform.LocalContext
 
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.firebaseapp.controlefinanceiro.MainActivity
 import com.firebaseapp.controlefinanceiro.ui.screens.camera.MainCameraScreen
-import com.firebaseapp.controlefinanceiro.ui.screens.categories.ExpenseCategoriesScreen
-import com.firebaseapp.controlefinanceiro.ui.screens.categories.IncomeCategoriesScreen
+import com.firebaseapp.controlefinanceiro.ui.screens.categories.CategoriesScreen
+import com.firebaseapp.controlefinanceiro.ui.screens.categories.RegisterCategoryScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.edit.EditScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.main.MainScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.register.RegisterScreen
@@ -47,11 +42,8 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
                 navigateToEditRecurring = { id, index ->
                     navController.navigate("${AppDestination.EDIT_RECURRING.route}/${id}/$index")
                 },
-                navigateExpenseCategories = {
-                    navController.navigate(AppDestination.EXPENSE_CATEGORIES.route)
-                },
-                navigateIncomeCategories = {
-                    navController.navigate(AppDestination.INCOME_CATEGORIES.route)
+                navigateToCategories = {
+                    navController.navigate(AppDestination.CATEGORIES.route)
                 },
             )
         }
@@ -81,11 +73,7 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
                     }
                 },
                 navigateCategories = {
-                    val route = if (it == 0) {
-                        AppDestination.EXPENSE_CATEGORIES.route
-                    } else {
-                        AppDestination.INCOME_CATEGORIES.route
-                    }
+                    val route = "${AppDestination.CATEGORIES.route}/$it"
                     navController.navigate(route)
                 },
                 navigateCamera = {
@@ -117,11 +105,7 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
                     }
                 },
                 navigateCategories = {
-                    val route = if (it == 0) {
-                        AppDestination.EXPENSE_CATEGORIES.route
-                    } else {
-                        AppDestination.INCOME_CATEGORIES.route
-                    }
+                    val route = "${AppDestination.CATEGORIES.route}/$it"
                     navController.navigate(route)
                 },
                 navigateCamera = {
@@ -167,11 +151,7 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
             EditScreen(
                 navigateBack = { navController.popBackStack() },
                 navigateCategories = {
-                    val route = if (it == 0) {
-                        AppDestination.EXPENSE_CATEGORIES.route
-                    } else {
-                        AppDestination.INCOME_CATEGORIES.route
-                    }
+                    val route = "${AppDestination.CATEGORIES.route}/$it"
                     navController.navigate(route)
                 },
                 navigateCamera = {
@@ -199,11 +179,7 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
             EditScreen(
                 navigateBack = { navController.popBackStack() },
                 navigateCategories = {
-                    val route = if (it == 0) {
-                        AppDestination.EXPENSE_CATEGORIES.route
-                    } else {
-                        AppDestination.INCOME_CATEGORIES.route
-                    }
+                    val route = "${AppDestination.CATEGORIES.route}/$it"
                     navController.navigate(route)
                 },
                 navigateCamera = {
@@ -214,19 +190,40 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
         }
 
         composable(
-            route = AppDestination.EXPENSE_CATEGORIES.route,
+            route = AppDestination.CATEGORIES.route,
             enterTransition = { slideInHorizontally { it } }
         ) {
-            ExpenseCategoriesScreen(
+            CategoriesScreen(
+                navigateAddCategory = {
+                    navController.navigate("${AppDestination.REGISTER_CATEGORY.route}/${it}")
+                },
                 navigateBack = { navController.popBackStack() },
             )
         }
 
         composable(
-            route = AppDestination.INCOME_CATEGORIES.route,
+            route = AppDestination.CATEGORIES.routeWithArgs,
+            arguments = listOf(navArgument("categoryType") {
+                type = NavType.IntType
+            }),
             enterTransition = { slideInHorizontally { it } }
         ) {
-            IncomeCategoriesScreen(
+            CategoriesScreen(
+                navigateAddCategory = {
+                    navController.navigate("${AppDestination.REGISTER_CATEGORY.route}/${it}")
+                },
+                navigateBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(
+            route = AppDestination.REGISTER_CATEGORY.routeWithArgs,
+            arguments = listOf(navArgument("categoryType") {
+                type = NavType.IntType
+            }),
+            enterTransition = { slideInHorizontally { it } }
+        ) {
+            RegisterCategoryScreen(
                 navigateBack = { navController.popBackStack() },
             )
         }
