@@ -109,7 +109,7 @@ class EditViewModel(
         categoryRepository.getCategoriesByTypeStream(CategoryType.Income)
     ) { state, categoriesExpense, categoriesIncome ->
 
-        if (state.id != 0 && categoriesExpense.isNotEmpty() && categoriesIncome.isNotEmpty()) {
+        if (state.id != 0) { //&& categoriesExpense.isNotEmpty() && categoriesIncome.isNotEmpty()) {
             loading.value = true
         }
 

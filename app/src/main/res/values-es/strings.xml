@@ -81,8 +81,10 @@
     <string name="no_categories_found">No se encontraron categorías</string>
     <string name="category_name">Nombre de la categoría</string>
     <string name="enter_the_category_name">Ingresa el nombre de la categoría</string>
-    <string name="enter_the_category_name_please">Ingresa el nombre de la categoría, por favor</string>
-    <string name="this_name_is_already_being_used_by_another_category">Este nombre ya está siendo utilizado por otra categoría</string>
+    <string name="enter_the_category_name_please">Ingresa el nombre de la categoría, por favor.</string>
+    <string name="this_name_is_already_being_used_by_another_category">Este nombre ya está siendo utilizado por otra categoría.</string>
+    <string name="categories">Categorías</string>
+    <string name="ok">OK</string>
 
 
 </resources>

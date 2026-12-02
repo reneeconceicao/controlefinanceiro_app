@@ -10,6 +10,7 @@ import com.firebaseapp.controlefinanceiro.data.datastore.DataStoreViewModel
 import com.firebaseapp.controlefinanceiro.data.datastore.PreferencesDataStore
 import com.firebaseapp.controlefinanceiro.ui.screens.budgets.BudgetViewModel
 import com.firebaseapp.controlefinanceiro.ui.screens.categories.CategoriesViewModel
+import com.firebaseapp.controlefinanceiro.ui.screens.categories.EditCategoryViewModel
 import com.firebaseapp.controlefinanceiro.ui.screens.categories.RegisterCategoryViewModel
 import com.firebaseapp.controlefinanceiro.ui.screens.edit.EditViewModel
 import com.firebaseapp.controlefinanceiro.ui.screens.graphics.GraphicsViewModel
@@ -52,6 +53,13 @@ object ViewModelProviders {
 
         initializer {
             RegisterCategoryViewModel(
+                getApplication().categoryRepository,
+                createSavedStateHandle()
+            )
+        }
+
+        initializer {
+            EditCategoryViewModel(
                 getApplication().categoryRepository,
                 createSavedStateHandle()
             )

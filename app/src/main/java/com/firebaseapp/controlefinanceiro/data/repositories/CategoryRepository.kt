@@ -30,6 +30,8 @@ class CategoryRepository(private val categoryDao: CategoryDao) {
 
      fun getCategoryStream(id: Int): Flow<Category?> = categoryDao.getCategory(id)
 
+     suspend fun getCategoryAsync(id: Int): Category? = categoryDao.getCategoryAsync(id)
+
      suspend fun insertCategory(category: Category) = categoryDao.insert(category)
 
      suspend fun deleteCategory(category: Category) = categoryDao.delete(category)

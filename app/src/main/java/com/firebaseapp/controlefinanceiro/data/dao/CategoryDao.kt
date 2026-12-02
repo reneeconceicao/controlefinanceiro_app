@@ -24,6 +24,9 @@ interface CategoryDao {
     @Query("SELECT * from categories WHERE id = :id")
     fun getCategory(id: Int): Flow<Category?>
 
+    @Query("SELECT * from categories WHERE id = :id")
+    suspend fun getCategoryAsync(id: Int): Category?
+
     @Query("SELECT * from categories WHERE categoryType == :type ORDER BY position ASC")
     fun getCategoriesByType(type: CategoryType) : Flow<List<Category>>
     @Query("SELECT * from categories WHERE categoryName LIKE :query ORDER BY position ASC")

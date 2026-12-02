@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -21,10 +23,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -44,8 +50,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +72,7 @@ import com.firebaseapp.controlefinanceiro.data.entities.CategoryType
 import com.firebaseapp.controlefinanceiro.defaults.paddingDefault
 import com.firebaseapp.controlefinanceiro.defaults.paddingLarge
 import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
+import com.firebaseapp.controlefinanceiro.defaults.paddingTiny
 import com.firebaseapp.controlefinanceiro.helpers.ColorsHelper
 import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
 import com.firebaseapp.controlefinanceiro.ui.screens.home.CategoryContainer
@@ -73,6 +82,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun CategoriesScreen(
     navigateAddCategory: (Int) -> Unit,
+    navigateToEditCategory: (id: Int) -> Unit,
     navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CategoriesViewModel = viewModel(factory = ViewModelProviders.Factory),
@@ -90,7 +100,7 @@ fun CategoriesScreen(
                 windowInsets = TopAppBarDefaults.windowInsets,
                 title = {
                     Text(
-                        stringResource(R.string.expense_categories),
+                        stringResource(R.string.categories),
                         color = MaterialTheme.colorScheme.background
                     )
                 },
@@ -111,6 +121,8 @@ fun CategoriesScreen(
                 onClick = {
                     navigateAddCategory(currentOption)
                 },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.padding(bottom = paddingLarge())
             ) {
                 Row(
@@ -136,7 +148,10 @@ fun CategoriesScreen(
 
                 CategoriesList(
                     categoriesUiState = homeUiState.value,
-                    onEditNavigate = {
+                    onEditNavigate = { categoryId ->
+                        navigateToEditCategory(categoryId.id)
+                    },
+                    onDelete = {
                         viewModel.deleteCategory(it)
                     },
                     onChangePage = { currentOption = it },
@@ -147,16 +162,128 @@ fun CategoriesScreen(
 
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoriesList(
     categoriesUiState: CategoriesUiState,
     onEditNavigate: (Category) -> Unit,
+    onDelete: (Category) -> Unit,
     onChangePage: (Int) -> Unit,
 ) {
 
     val context = LocalContext.current
     val expenseList = categoriesUiState.expenseList
     val incomeList = categoriesUiState.incomeList
+    var currentCategory: Category? by remember { mutableStateOf(null) }
+    var showDelete by rememberSaveable { mutableStateOf(false) }
+    var showOptions by rememberSaveable { mutableStateOf(false) }
+
+    if (showOptions) {
+        BasicAlertDialog(onDismissRequest = { showOptions = false }) {
+            Column(
+                modifier = Modifier
+                    .background(
+                        MaterialTheme.colorScheme.surface,
+                        RoundedCornerShape(paddingDefault())
+                    )
+                    .padding(vertical = paddingTiny(), horizontal = paddingDefault())
+            ) {
+                currentCategory?.let {
+
+                    Column (Modifier.fillMaxWidth().padding(vertical = paddingDefault()), horizontalAlignment = Alignment.CenterHorizontally) {
+                        CategoryContainer(
+                            categoryIcon = it.categoryIcon,
+                            color = ColorsHelper(context).colorByName(it.categoryColor)
+                        )
+
+                        Text(
+                            it.categoryName
+                        )
+                    }
+
+                }
+
+                Spacer(Modifier.height(paddingTiny()))
+
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = paddingDefault()),
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+
+                    Button(
+                        onClick = {
+                            showOptions = false
+                            showDelete = true
+                        },
+                        colors = ButtonColors(
+                            containerColor = Color.Red,
+                            contentColor = Color.White,
+                            disabledContainerColor = Color.LightGray,
+                            disabledContentColor = Color.Black
+                        )
+                    ) {
+                        Text(stringResource(R.string.delete))
+                    }
+
+                    Button(onClick = {
+                        showOptions = false
+                        currentCategory?.let {
+                            onEditNavigate(it)
+                        }
+
+                    }) {
+                        Text(stringResource(R.string.edit))
+                    }
+
+
+                }
+            }
+
+        }
+    }
+
+    if (showDelete) {
+        BasicAlertDialog(onDismissRequest = { showDelete = false }) {
+            Column(
+                modifier = Modifier
+                    .background(
+                        MaterialTheme.colorScheme.surface,
+                        RoundedCornerShape(paddingDefault())
+                    )
+                    .padding(vertical = paddingTiny(), horizontal = paddingDefault())
+            ) {
+                Text(
+                    stringResource(R.string.are_you_sure_you_want_to_delete), Modifier
+                        .padding(paddingDefault())
+                        .fillMaxWidth(), textAlign = TextAlign.Start
+                )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = paddingDefault()),
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+                    Button(onClick = {
+                        showDelete = false
+                    }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+
+                    Button(onClick = {
+                        currentCategory?.let {
+                            onDelete(it)
+                        }
+                        showDelete = false
+                    }) {
+                        Text(stringResource(R.string.delete))
+                    }
+                }
+            }
+
+        }
+    }
 
     val options = listOf(
         stringResource(R.string.expenses),
@@ -176,7 +303,7 @@ fun CategoriesList(
         Modifier
             .background(Color.Transparent)
             .navigationBarsPadding(),
-            //.padding(vertical = paddingDefault()),
+        //.padding(vertical = paddingDefault()),
         indicator = {
             TabRowDefaults.PrimaryIndicator(
                 modifier = Modifier
@@ -194,13 +321,15 @@ fun CategoriesList(
 
         options.forEachIndexed { index, string ->
             val selected = pagerState.currentPage == index
-            Tab(selected, onClick = {
-                scope.launch {
-                    pagerState.animateScrollToPage(index)
-                }
-            }, modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .padding()) {
+            Tab(
+                selected, onClick = {
+                    scope.launch {
+                        pagerState.animateScrollToPage(index)
+                    }
+                }, modifier = Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding()
+            ) {
                 Text(
                     string,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -245,8 +374,8 @@ fun CategoriesList(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-
-                                onEditNavigate(category)
+                                currentCategory = category
+                                showOptions = true
                             }
 
                     ) {

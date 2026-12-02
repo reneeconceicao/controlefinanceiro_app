@@ -21,26 +21,27 @@ class RegisterCategoryViewModel(
 
     val initialOption = savedStateHandle.get<Int?>("categoryType")
 
-//    val allCategories: StateFlow<List<Category>> = categoryRepository.getAllCategoryStream("%%")
-//        .stateIn(
-//            viewModelScope,
-//            SharingStarted.Eagerly,//WhileSubscribed(5000L),
-//            emptyList()
-//        )
-    var registerCategoryState =
-        MutableStateFlow(RegisterCategoryDetails(selectedOption = if (initialOption == 0) 0 else 1))
 
+    var registerCategoryState =
+        MutableStateFlow(RegisterCategoryDetails())
+
+    var loading = MutableStateFlow<Boolean>(true)
+
+    init {
+        registerCategoryState.value = registerCategoryState.value.copy(selectedOption = initialOption ?: 0)
+        loading.value = false
+    }
 
     var uiState: StateFlow<RegisterCategoryUiState> = combine(
-        registerCategoryState,
-    ) { (state) ->
+        registerCategoryState, loading
+    ) { state, loading ->
 
-        RegisterCategoryUiState(details = state)
+        RegisterCategoryUiState(details = state, loading)
 
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000L),
-        RegisterCategoryUiState(details = RegisterCategoryDetails())
+        RegisterCategoryUiState()
     )
 
     fun updateUiState(details: RegisterCategoryDetails) {
@@ -58,7 +59,7 @@ class RegisterCategoryViewModel(
                 return@launch
             }
 
-            if (details.categoryName.isEmpty()) {
+            if (details.categoryName.trim().isEmpty()) {
                 onError(CategoryInsertError.EMPTY_NAME_ERROR)
                 return@launch
             }
@@ -72,6 +73,7 @@ class RegisterCategoryViewModel(
 
 data class RegisterCategoryUiState(
     var details: RegisterCategoryDetails = RegisterCategoryDetails(),
+    val isLoading: Boolean = true,
 )
 
 data class RegisterCategoryDetails(

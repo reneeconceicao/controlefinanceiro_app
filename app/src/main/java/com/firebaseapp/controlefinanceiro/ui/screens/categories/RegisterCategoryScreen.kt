@@ -1,5 +1,6 @@
 package com.firebaseapp.controlefinanceiro.ui.screens.categories
 
+import android.app.AlertDialog
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,6 +29,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -44,6 +48,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,8 +83,11 @@ fun RegisterCategoryScreen(
 
     val registerUiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val showError = rememberSaveable { mutableStateOf(false) }
+    val messageError = rememberSaveable { mutableStateOf("") }
     val messageEmpty = stringResource(R.string.enter_the_category_name_please)
-    val messageNameExists = stringResource(R.string.this_name_is_already_being_used_by_another_category)
+    val messageNameExists =
+        stringResource(R.string.this_name_is_already_being_used_by_another_category)
 
     Scaffold(
         modifier = modifier
@@ -100,11 +110,13 @@ fun RegisterCategoryScreen(
                                 navigateBack()
                             },
                             onError = { error ->
-                                val message = when(error) {
+                                val message = when (error) {
                                     CategoryInsertError.EMPTY_NAME_ERROR -> messageEmpty
                                     CategoryInsertError.NAME_EXISTS_ERROR -> messageNameExists
                                 }
-                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                messageError.value = message
+                                showError.value = true
+
                             })
                     }) {
                         Text(
@@ -127,22 +139,35 @@ fun RegisterCategoryScreen(
             )
         }) { innerPadding ->
 
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .imePadding()
-        ) {
-            RegisterCategoryBody(
-                registerUiState = registerUiState.details,
-                onUpdate = {
-                    viewModel.updateUiState(it)
-                }
-            )
+        if (showError.value) {
+            AlertDialog(
+                onDismissRequest = { showError.value = false },
+                confirmButton = {
+                    Button(onClick = { showError.value = false }) {
+                        Text(stringResource(R.string.ok))
+                    }
+                },
+                text = {
+                    Text(messageError.value, fontSize = 16.sp)
+                })
         }
 
+        if (!registerUiState.isLoading) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
+                    .imePadding()
+            ) {
+                RegisterCategoryBody(
+                    registerUiState = registerUiState.details,
+                    onUpdate = {
+                        viewModel.updateUiState(it)
+                    }
+                )
+            }
+        }
 
     }
 
@@ -255,9 +280,12 @@ fun RegisterCategoryBody(
         }
 
         Box(modifier = Modifier.fillMaxWidth()) {
-            IconItemPicker(modifier = Modifier, onIconSelected = { (iconId, iconName) ->
-                onUpdate(registerUiState.copy(categoryIcon = iconName))
-            })
+            IconItemPicker(
+                modifier = Modifier,
+                initialSelection = registerUiState.categoryIcon,
+                onIconSelected = { (iconId, iconName) ->
+                    onUpdate(registerUiState.copy(categoryIcon = iconName))
+                })
         }
 
     }

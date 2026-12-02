@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.firebaseapp.controlefinanceiro.ui.screens.camera.MainCameraScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.categories.CategoriesScreen
+import com.firebaseapp.controlefinanceiro.ui.screens.categories.EditCategoryScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.categories.RegisterCategoryScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.edit.EditScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.main.MainScreen
@@ -197,6 +198,9 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
                 navigateAddCategory = {
                     navController.navigate("${AppDestination.REGISTER_CATEGORY.route}/${it}")
                 },
+                navigateToEditCategory = {
+                    navController.navigate("${AppDestination.EDIT_CATEGORY.route}/${id}")
+                },
                 navigateBack = { navController.popBackStack() },
             )
         }
@@ -212,6 +216,9 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
                 navigateAddCategory = {
                     navController.navigate("${AppDestination.REGISTER_CATEGORY.route}/${it}")
                 },
+                navigateToEditCategory = { id ->
+                    navController.navigate("${AppDestination.EDIT_CATEGORY.route}/${id}")
+                },
                 navigateBack = { navController.popBackStack() },
             )
         }
@@ -224,6 +231,18 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
             enterTransition = { slideInHorizontally { it } }
         ) {
             RegisterCategoryScreen(
+                navigateBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(
+            route = AppDestination.EDIT_CATEGORY.routeWithArgs,
+            arguments = listOf(navArgument("categoryId") {
+                type = NavType.IntType
+            }),
+            enterTransition = { slideInHorizontally { it } }
+        ) {
+            EditCategoryScreen(
                 navigateBack = { navController.popBackStack() },
             )
         }
