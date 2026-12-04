@@ -32,12 +32,17 @@ class CategoryRepository(private val categoryDao: CategoryDao) {
 
      suspend fun getCategoryAsync(id: Int): Category? = categoryDao.getCategoryAsync(id)
 
-     suspend fun insertCategory(category: Category) = categoryDao.insert(category)
+     suspend fun insertCategory(category: Category) {
+          val list = categoryDao.getCategoriesByTypeAsync(category.categoryType)
+          val newCategory = category.copy(position = list.size + 1)
+          categoryDao.insert(newCategory)
+     }
 
      suspend fun deleteCategory(category: Category) = categoryDao.delete(category)
 
      suspend fun updateCategory(category: Category) = categoryDao.update(category)
 
+     suspend fun updatePositions(list: List<Category>) = categoryDao.updatePositions(list)
 
 
 }

@@ -72,6 +72,8 @@ dependencies {
     implementation ("androidx.core:core-splashscreen:1.2.0")
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.compose.foundation)
+    implementation("sh.calvin.reorderable:reorderable:3.1.0")
+
 
 
 

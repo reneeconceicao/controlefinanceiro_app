@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.firebaseapp.controlefinanceiro.data.entities.Category
 import com.firebaseapp.controlefinanceiro.data.entities.CategoryType
 import com.firebaseapp.controlefinanceiro.data.repositories.BudgetRepository
@@ -73,6 +74,12 @@ class CategoriesViewModel(
                     wordRepository.updateException(editException)
                 }
             }
+        }
+    }
+
+    fun onChangePosition(list: List<Category>) {
+        viewModelScope.launch {
+            categoryRepository.updatePositions(list)
         }
     }
 

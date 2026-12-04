@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -48,6 +50,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +69,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.work.impl.utils.forTag
 import com.firebaseapp.controlefinanceiro.R
 import com.firebaseapp.controlefinanceiro.data.entities.Category
 import com.firebaseapp.controlefinanceiro.data.entities.CategoryType
@@ -77,6 +81,8 @@ import com.firebaseapp.controlefinanceiro.helpers.ColorsHelper
 import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
 import com.firebaseapp.controlefinanceiro.ui.screens.home.CategoryContainer
 import kotlinx.coroutines.launch
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -155,6 +161,9 @@ fun CategoriesScreen(
                         viewModel.deleteCategory(it)
                     },
                     onChangePage = { currentOption = it },
+                    onChangePosition = { list ->
+                        viewModel.onChangePosition(list)
+                    }
                 )
             }
         }
@@ -169,6 +178,7 @@ fun CategoriesList(
     onEditNavigate: (Category) -> Unit,
     onDelete: (Category) -> Unit,
     onChangePage: (Int) -> Unit,
+    onChangePosition: (List<Category>) -> Unit
 ) {
 
     val context = LocalContext.current
@@ -190,7 +200,12 @@ fun CategoriesList(
             ) {
                 currentCategory?.let {
 
-                    Column (Modifier.fillMaxWidth().padding(vertical = paddingDefault()), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = paddingDefault()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         CategoryContainer(
                             categoryIcon = it.categoryIcon,
                             color = ColorsHelper(context).colorByName(it.categoryColor)
@@ -347,7 +362,13 @@ fun CategoriesList(
         verticalAlignment = Alignment.Top
     ) { page ->
 
-        val target = if (page == 0) expenseList else incomeList
+//        var target = if (page == 0) expenseList else incomeList
+        var target by remember { mutableStateOf(if (page == 0) expenseList else incomeList) }
+
+        LaunchedEffect(expenseList, incomeList, page) {
+            target = if (page == 0) expenseList else incomeList
+        }
+
         if (target.isEmpty()) {
             Column(
                 Modifier
@@ -366,58 +387,103 @@ fun CategoriesList(
             }
 
         } else {
-            LazyColumn(contentPadding = PaddingValues(bottom = 120.dp)) {
+//            val draggableItems by remember {
+//                derivedStateOf { target.size }
+//            }
+//            val stateList = rememberLazyListState()
+//
+//            val dragDropState =
+//                rememberDragDropState(
+//                    lazyListState = stateList,
+//                    draggableItemsNum = draggableItems,
+//                    onMove = { fromIndex, toIndex ->
+//                        target = target.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+//                    },
+//                    onDragEnd = {
+//                        onChangePosition(target)
+//                    })
 
+            val lazyListState = rememberLazyListState()
 
-                items(items = target) { category ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                currentCategory = category
-                                showOptions = true
-                            }
+            val reorderableLazyListState =
+                rememberReorderableLazyListState(lazyListState) { from, to ->
+                    target = target.toMutableList().apply { add(to.index, removeAt(from.index)) }
+                }
 
-                    ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                state = lazyListState,
+                contentPadding = PaddingValues(bottom = 120.dp)
+            ) {
 
-                        val icon = category.categoryIcon
+                items(items = target, key = { it.id }) { category ->
+                    ReorderableItem(reorderableLazyListState, key = category.id) { isDragging ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(interactionSource = null, indication = null) {
+                                    currentCategory = category
+                                    showOptions = true
+                                }
 
-                        val color = ColorsHelper(context).colorByName(
-                            category.categoryColor
-                        )
-
-                        Row(
-                            Modifier.padding(start = paddingDefault()),
-                            verticalAlignment = Alignment.CenterVertically
                         ) {
 
+                            val icon = category.categoryIcon
 
-                            CategoryContainer(
-                                categoryIcon = icon,
-                                color = color,
-                                type = CategoryType.Income,
-                                hasPhotos = false
+                            val color = ColorsHelper(context).colorByName(
+                                category.categoryColor
                             )
 
+                            Row(
+                                Modifier.padding(start = paddingDefault()),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
 
-                            Text(
-                                category.categoryName,
-                                Modifier
-                                    .padding(paddingDefault())
 
-                                    .padding(vertical = paddingSmall()),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-
+                                CategoryContainer(
+                                    categoryIcon = icon,
+                                    color = color,
+                                    type = CategoryType.Income,
+                                    hasPhotos = false
                                 )
-                        }
-                        HorizontalDivider(
-                            Modifier,
-                            DividerDefaults.Thickness,
-                            DividerDefaults.color
-                        )
-                    }
 
+
+                                Text(
+                                    category.categoryName,
+                                    Modifier
+                                        .padding(paddingDefault())
+
+                                        .padding(vertical = paddingSmall()),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+
+                                    )
+
+                                Spacer(Modifier.weight(1f))
+
+                                Icon(
+                                    imageVector = Icons.Default.DragHandle,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .draggableHandle(
+                                            onDragStarted = {
+
+                                            },
+                                            onDragStopped = {
+                                                onChangePosition(target)
+                                            },
+                                        )
+                                        .padding(all = paddingDefault()),
+
+                                    )
+                            }
+                            HorizontalDivider(
+                                Modifier,
+                                DividerDefaults.Thickness,
+                                DividerDefaults.color
+                            )
+                        }
+                    }
                 }
             }
         }
