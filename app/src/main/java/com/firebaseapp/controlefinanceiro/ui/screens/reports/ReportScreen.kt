@@ -51,7 +51,7 @@ import com.firebaseapp.controlefinanceiro.defaults.paddingExtraLarge
 import com.firebaseapp.controlefinanceiro.defaults.paddingExtraLargest
 import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
 import com.firebaseapp.controlefinanceiro.helpers.ShareHelper
-import com.firebaseapp.controlefinanceiro.helpers.currencyFormat
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper.currencyFormat
 import com.firebaseapp.controlefinanceiro.helpers.dateToDateWeekString
 import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
 import com.firebaseapp.controlefinanceiro.ui.components.DatePickerModal

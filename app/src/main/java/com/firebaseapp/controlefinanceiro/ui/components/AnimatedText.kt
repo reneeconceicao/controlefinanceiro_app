@@ -18,8 +18,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
-import com.firebaseapp.controlefinanceiro.helpers.currencyFormat
-import com.firebaseapp.controlefinanceiro.helpers.formatedPrice
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper.currencyFormat
 import java.math.BigDecimal
 
 @Composable

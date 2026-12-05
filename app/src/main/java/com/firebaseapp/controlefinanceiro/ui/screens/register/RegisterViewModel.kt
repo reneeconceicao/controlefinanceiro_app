@@ -11,7 +11,7 @@ import com.firebaseapp.controlefinanceiro.data.entities.WordException
 import com.firebaseapp.controlefinanceiro.data.entities.WordType
 import com.firebaseapp.controlefinanceiro.data.repositories.CategoryRepository
 import com.firebaseapp.controlefinanceiro.data.repositories.WordRepository
-import com.firebaseapp.controlefinanceiro.helpers.toBigDecimal
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper.toBigDecimal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

@@ -66,7 +66,7 @@ import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
 import com.firebaseapp.controlefinanceiro.defaults.paddingTiny
 import com.firebaseapp.controlefinanceiro.helpers.ColorsHelper
 import com.firebaseapp.controlefinanceiro.helpers.ShareHelper
-import com.firebaseapp.controlefinanceiro.helpers.currencyFormat
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper.currencyFormat
 import com.firebaseapp.controlefinanceiro.helpers.dateToString
 import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
 import net.engawapg.lib.zoomable.rememberZoomState

@@ -48,6 +48,7 @@ import com.firebaseapp.controlefinanceiro.defaults.paddingMicro
 import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
 import com.firebaseapp.controlefinanceiro.defaults.paddingTiny
 import com.firebaseapp.controlefinanceiro.defaults.paddingTinyLarge
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
 import com.firebaseapp.controlefinanceiro.helpers.dateToString
 import com.firebaseapp.controlefinanceiro.ui.screens.register.RegisterDetails
 import java.text.DecimalFormatSymbols
@@ -67,7 +68,7 @@ fun Calculator(
     isCompleteCalculator: Boolean = false
 ) {
 
-    val separator = DecimalFormatSymbols.getInstance().decimalSeparator.toString()
+    val separator = DecimalFormatSymbols.getInstance(CurrencyHelper.locale).decimalSeparator.toString()
 
     val input by viewModel.input.collectAsState()
 

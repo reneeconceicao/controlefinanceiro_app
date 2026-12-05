@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="reply_currency_entries">
+        <item>Padrão do sistema</item>
+        <item>África do Sul - ZAR</item>
+        <item>Argentina - ARS</item>
+        <item>Austrália - AUD</item>
+        <item>Bermudas - BMD</item>
+        <item>Bolívia - BOB</item>
+        <item>Brasil - BRL</item>
+        <item>Canadá - CAD</item>
+        <item>Chile - CLP</item>
+        <item>China - CNY</item>
+        <item>Colômbia - COP</item>
+        <item>Costa Rica - CRC</item>
+        <item>Cuba - CUC</item>
+        <item>Equador - USD</item>
+        <item>Espanha - EUR</item>
+        <item>Estados Unidos - USD</item>
+        <item>Filipinas - PHP</item>
+        <item>França - EUR</item>
+        <item>Guatemala - GTQ</item>
+        <item>Honduras - HNL</item>
+        <item>Irlanda - EUR</item>
+        <item>Jamaica - JMD</item>
+        <item>Japão - JPY</item>
+        <item>México - MXN</item>
+        <item>Nicarágua - NIO</item>
+        <item>Nigéria - NGN</item>
+        <item>Nova Zelândia - NZD</item>
+        <item>Panamá - PAB</item>
+        <item>Papua Nova Guiné - PGK</item>
+        <item>Paraguai - PYG</item>
+        <item>Peru - PEN</item>
+        <item>Portugal - EUR</item>
+        <item>Reino Unido - GBP</item>
+        <item>República Dominicana - DOP</item>
+        <item>Singapura - SGD</item>
+        <item>Uruguai - UYI</item>
+        <item>Venezuela - VEF</item>
+    </string-array>
+
+
+    <string-array name="reply_currency_values">
+        <item>DEF</item>
+        <item>ZA</item>
+        <item>AR</item>
+        <item>AU</item>
+        <item>BM</item>
+        <item>BO</item>
+        <item>BR</item>
+        <item>CA</item>
+        <item>CL</item>
+        <item>CN</item>
+        <item>CO</item>
+        <item>CR</item>
+        <item>CU</item>
+        <item>EC</item>
+        <item>ES</item>
+        <item>US</item>
+        <item>PH</item>
+        <item>FR</item>
+        <item>GT</item>
+        <item>HN</item>
+        <item>IE</item>
+        <item>JM</item>
+        <item>JP</item>
+        <item>MX</item>
+        <item>NI</item>
+        <item>NG</item>
+        <item>NZ</item>
+        <item>PA</item>
+        <item>PG</item>
+        <item>PY</item>
+        <item>PE</item>
+        <item>PT</item>
+        <item>GB</item>
+        <item>DO</item>
+        <item>SG</item>
+        <item>UY</item>
+        <item>VE</item>
+    </string-array>
+</resources>

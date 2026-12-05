@@ -38,4 +38,16 @@ class DataStoreViewModel(private val repository: PreferencesDataStore) : ViewMod
             repository.updateHaptic(enabled)
         }
     }
+
+    val currentCurrency: StateFlow<String> =
+        repository.currencyFlow().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = "DEF")
+
+    fun updateCurrency(code: String) {
+        viewModelScope.launch {
+            repository.updateCurrency(code)
+        }
+    }
 }

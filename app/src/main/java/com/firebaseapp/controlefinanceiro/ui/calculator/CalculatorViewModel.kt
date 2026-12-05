@@ -2,6 +2,7 @@ package com.firebaseapp.controlefinanceiro.ui.calculator
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
 import com.firebaseapp.controlefinanceiro.ui.screens.register.RegisterUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,7 +21,7 @@ class CalculatorViewModal(initialValue: String = "0") : ViewModel() {
     private val _output = MutableStateFlow("")
     val output: StateFlow<String> = _output
 
-    val separator = DecimalFormatSymbols.getInstance().decimalSeparator.toString()
+    val separator = DecimalFormatSymbols.getInstance(CurrencyHelper.locale).decimalSeparator.toString()
 
     var nextResult: Double? = null
 
@@ -154,7 +155,7 @@ class CalculatorViewModal(initialValue: String = "0") : ViewModel() {
                     return
                 }
 
-                val separator = DecimalFormatSymbols.getInstance().decimalSeparator.toString()
+                val separator = DecimalFormatSymbols.getInstance(CurrencyHelper.locale).decimalSeparator.toString()
                 _output.value = result.replace(".", separator)
             }
         } catch (e: Exception) {
@@ -168,7 +169,7 @@ class CalculatorViewModal(initialValue: String = "0") : ViewModel() {
             return value.toLong().toString()
         }
         return String.format(
-            Locale.getDefault(),
+            CurrencyHelper.locale,
             "%.2f",
             value
         ).replace(".", separator)

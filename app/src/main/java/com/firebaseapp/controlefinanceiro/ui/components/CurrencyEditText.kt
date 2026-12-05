@@ -16,7 +16,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import com.firebaseapp.controlefinanceiro.helpers.currencyFormat
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper.currencyFormat
 
 @Composable
 fun CurrencyEditText(
