@@ -56,7 +56,7 @@ class BudgetViewModel(
 
                     list.forEach { budget ->
                         val wordsByCategory = words.filter { it.categoryId == budget.categoryId}
-                        val totalValue = wordsByCategory.sumOf { it.value }
+                        val totalValue = wordsByCategory.sumOf { it.roundedValue }
                         newList.add(budget.copy(currentValue = totalValue))
                     }
 

@@ -3,6 +3,8 @@ package com.firebaseapp.controlefinanceiro.data.entities
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
+import com.firebaseapp.controlefinanceiro.ui.screens.home.roundDecimals
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
@@ -35,4 +37,7 @@ data class WordException(
     val images: List<String>,
     val isDeleted: Boolean,
     val recurringGroup: String,
-)
+) {
+    val roundedValue: BigDecimal
+        get() = value.roundDecimals(CurrencyHelper.hasDigits)
+}

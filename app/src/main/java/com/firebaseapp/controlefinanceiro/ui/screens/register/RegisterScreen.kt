@@ -703,7 +703,7 @@ fun FieldsCalculator(
                     imageVector = if (details.isRecurring) Icons.Default.Refresh else Icons.Outlined.Refresh,
                     contentDescription = null,
                     modifier = Modifier.size(padding20()),
-                    tint = if (details.isRecurring) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+                    tint = if (details.isRecurring) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onBackground,
                     //if (details.isRecurring) colorResource(R.color.yellow) else MaterialTheme.colorScheme.onBackground
                 )
             }

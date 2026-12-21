@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.firebaseapp.controlefinanceiro.R
+import com.firebaseapp.controlefinanceiro.ui.components.hapticClick
 import com.firebaseapp.controlefinanceiro.ui.navigation.MenuDestination
 import com.firebaseapp.controlefinanceiro.ui.screens.graphics.GraphicsScreen
 import com.firebaseapp.controlefinanceiro.ui.screens.home.HomeScreen
@@ -106,7 +107,7 @@ fun MainScreen(
                         ) {
                             Tab(
                                 selected = selected,
-                                onClick = {
+                                onClick = hapticClick {
                                     scope.launch {
                                         pagerState.scrollToPage(index)
                                     }

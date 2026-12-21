@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nature_icons">Natureza</string>
+    <string name="food_icons">Comida</string>
+    <string name="finance_icons">Finanças</string>
+    <string name="home_icons">Casa</string>
+    <string name="shopping_icons">Compras</string>
+    <string name="transportation_icons">Transporte</string>
+    <string name="travel_icons">Viagem</string>
+</resources>

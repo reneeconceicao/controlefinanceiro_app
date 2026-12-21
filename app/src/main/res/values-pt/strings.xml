@@ -85,5 +85,7 @@
     <string name="this_name_is_already_being_used_by_another_category">Este nome já está sendo usado em outra categoria.</string>
     <string name="categories">Categorias</string>
     <string name="ok">OK</string>
+    <string name="default_currency">Moeda padrão</string>
+    <string name="close">Fechar</string>
 
 </resources>

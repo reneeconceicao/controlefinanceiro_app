@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -72,6 +73,7 @@ import com.firebaseapp.controlefinanceiro.defaults.paddingLarge
 import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
 import com.firebaseapp.controlefinanceiro.helpers.ColorsHelper
 import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
+import com.firebaseapp.controlefinanceiro.ui.components.hapticClick
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,7 +105,7 @@ fun RegisterCategoryScreen(
                     )
                 },
                 actions = {
-                    TextButton(onClick = {
+                    TextButton(onClick = hapticClick {
                         viewModel.insertCategory(
                             registerUiState.details,
                             onSuccess = {
@@ -248,17 +250,18 @@ fun RegisterCategoryBody(
 
 
         val colors = ColorsHelper(context).colors.toList()
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = paddingExtraLarge()),
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(paddingDefault()),
-            verticalArrangement = Arrangement.spacedBy(paddingLarge()),
-            contentPadding = PaddingValues(
-                vertical = paddingExtraLarge(),
-                horizontal = paddingDefault()
-            )
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = paddingExtraLarge())
+                .padding(horizontal = paddingDefault()),
+            horizontalArrangement = Arrangement.spacedBy(
+                paddingDefault(),
+                Alignment.CenterHorizontally
+            ),
+            verticalArrangement = Arrangement.spacedBy(paddingLarge())
         ) {
-            items(colors) { color ->
+            colors.forEach { color ->
                 Box(
                     modifier = Modifier
                         .size(paddingExtraLarge())

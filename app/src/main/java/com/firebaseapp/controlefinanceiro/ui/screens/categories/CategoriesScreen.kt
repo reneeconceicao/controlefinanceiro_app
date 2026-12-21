@@ -79,6 +79,7 @@ import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
 import com.firebaseapp.controlefinanceiro.defaults.paddingTiny
 import com.firebaseapp.controlefinanceiro.helpers.ColorsHelper
 import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
+import com.firebaseapp.controlefinanceiro.ui.components.hapticClick
 import com.firebaseapp.controlefinanceiro.ui.screens.home.CategoryContainer
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
@@ -124,7 +125,7 @@ fun CategoriesScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = {
+                onClick = hapticClick {
                     navigateAddCategory(currentOption)
                 },
                 containerColor = MaterialTheme.colorScheme.primary,

@@ -2,6 +2,8 @@ package com.firebaseapp.controlefinanceiro.data.entities
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
+import com.firebaseapp.controlefinanceiro.ui.screens.home.roundDecimals
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
@@ -26,7 +28,10 @@ data class Word(
     val frequency: String = "M", //Day, Month, Year
     val interval: Int = 1,
     val recurringGroup: String = ""// = UUID.randomUUID().toString(),
-)
+) {
+    val roundedValue: BigDecimal
+        get() = value.roundDecimals(CurrencyHelper.hasDigits)
+}
 
 enum class WordType(val value: String) {
     Income("word_income"),

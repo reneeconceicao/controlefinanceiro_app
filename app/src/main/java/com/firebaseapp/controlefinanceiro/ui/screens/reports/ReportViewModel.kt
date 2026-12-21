@@ -88,10 +88,10 @@ class ReportViewModel(private val wordRepository: WordRepository) : ViewModel() 
 
             val expenses =
                 occurrences.filter { it.first.type == WordType.Expense }
-                    .sumOf { it.first.value }
+                    .sumOf { it.first.roundedValue }
             val income =
                 occurrences.filter { it.first.type == WordType.Income }
-                    .sumOf { it.first.value }
+                    .sumOf { it.first.roundedValue }
             val total = income - expenses
 
             loading.value = false

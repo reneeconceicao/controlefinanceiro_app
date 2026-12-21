@@ -65,6 +65,7 @@ import com.firebaseapp.controlefinanceiro.defaults.paddingLarge
 import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
 import com.firebaseapp.controlefinanceiro.helpers.ColorsHelper
 import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
+import com.firebaseapp.controlefinanceiro.ui.components.hapticClick
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,7 +94,7 @@ fun EditCategoryScreen(
                     )
                 },
                 actions = {
-                    TextButton(onClick = {
+                    TextButton(onClick = hapticClick {
                         viewModel.updateCategory(
                             registerUiState.details,
                             onSuccess = {

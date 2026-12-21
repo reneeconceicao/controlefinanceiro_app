@@ -5,6 +5,7 @@ import com.firebaseapp.controlefinanceiro.data.datastore.PreferencesDataStore.Co
 import com.firebaseapp.controlefinanceiro.data.datastore.dataStore
 import com.firebaseapp.controlefinanceiro.data.entities.Word
 import com.firebaseapp.controlefinanceiro.data.entities.WordType
+import com.firebaseapp.controlefinanceiro.ui.screens.home.roundDecimals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,6 +42,8 @@ object CurrencyHelper {
     val currency: Currency
         get() = Currency.getInstance(locale)
 
+    val hasDigits: Boolean
+        get() = currency.defaultFractionDigits > 0
 
     fun formatedPrice(value: BigDecimal): String {
         return NumberFormat.getCurrencyInstance().format(value)
@@ -62,7 +65,7 @@ object CurrencyHelper {
             .replace(separator, '.')
 
         val number = normalized.toBigDecimalOrNull() ?: BigDecimal.ZERO
-        return NumberFormat.getCurrencyInstance(locale).format(number)
+        return NumberFormat.getCurrencyInstance(locale).format(number.roundDecimals(hasDigits))
     }
 
 

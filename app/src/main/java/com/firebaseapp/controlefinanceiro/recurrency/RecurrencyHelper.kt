@@ -77,7 +77,7 @@ fun calculateWordOccurrences(
                         word.copy(
                             date = exception.date,
                             type = exception.type,
-                            value = exception.value,
+                            value = exception.roundedValue,
                             categoryId = exception.categoryId,
                             categoryName = exception.categoryName,
                             categoryIcon = exception.categoryIcon,
@@ -161,7 +161,7 @@ fun calculateWordOccurrencesReport(
                         word.copy(
                             date = exception.date,
                             type = exception.type,
-                            value = exception.value,
+                            value = exception.roundedValue,
                             categoryId = exception.categoryId,
                             categoryName = exception.categoryName,
                             categoryIcon = exception.categoryIcon,

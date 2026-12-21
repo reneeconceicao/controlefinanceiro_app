@@ -80,6 +80,7 @@ import com.firebaseapp.controlefinanceiro.charts.data.DataPoint
 import com.firebaseapp.controlefinanceiro.charts.data.DataSeries
 import com.firebaseapp.controlefinanceiro.charts.data.PieChartSegment
 import com.firebaseapp.controlefinanceiro.defaults.paddingTiny
+import com.firebaseapp.controlefinanceiro.ui.components.hapticClick
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.util.Currency
@@ -712,7 +713,7 @@ fun ExpensePage(
 
                 var pieChartSegmentsExpenses = mutableListOf<PieChartSegment>()
                 groupedExpense.forEach { (category, pairs) ->
-                    val total = pairs.sumOf { it.first.value }
+                    val total = pairs.sumOf { it.first.roundedValue }
                     val segment = PieChartSegment(
                         category,
                         value = total.toFloat(),
@@ -750,7 +751,7 @@ fun ExpensePage(
 
                         val pairs = groupedDateExpense[tempDate]?.toList().orEmpty()
 
-                        val total = pairs.sumOf { it.first.value }
+                        val total = pairs.sumOf { it.first.roundedValue }
 
                         points.add(
                             DataPoint(
@@ -774,7 +775,7 @@ fun ExpensePage(
                             groupedDateExpenseMonthYear[YearMonth.from(tempDate)]?.toList()
                                 .orEmpty()
 
-                        val total = pairs.sumOf { it.first.value }
+                        val total = pairs.sumOf { it.first.roundedValue }
 
                         points.add(
                             DataPoint(
@@ -833,7 +834,7 @@ fun ExpensePage(
 
                 if (!isSharing.value) {
                     Button(
-                        onClick = {
+                        onClick = hapticClick {
                             isSharing.value = true
 
                         },
@@ -954,7 +955,7 @@ fun IncomePage(
 
                 val pieChartSegmentsIncomes = mutableListOf<PieChartSegment>()
                 groupedIncome.forEach { (category, pairs) ->
-                    val total = pairs.sumOf { it.first.value }
+                    val total = pairs.sumOf { it.first.roundedValue }
                     val segment = PieChartSegment(
                         category,
                         value = total.toFloat(),
@@ -994,7 +995,7 @@ fun IncomePage(
 
                         val pairs = groupedDateIncome[tempDate]?.toList().orEmpty()
 
-                        val total = pairs.sumOf { it.first.value }
+                        val total = pairs.sumOf { it.first.roundedValue }
 
                         points.add(
                             DataPoint(
@@ -1018,7 +1019,7 @@ fun IncomePage(
                             groupedDateIncomeMonthYear[YearMonth.from(tempDate)]?.toList()
                                 .orEmpty()
 
-                        val total = pairs.sumOf { it.first.value }
+                        val total = pairs.sumOf { it.first.roundedValue }
 
                         points.add(
                             DataPoint(
@@ -1079,7 +1080,7 @@ fun IncomePage(
 
                 if (!isSharing.value) {
                     Button(
-                        onClick = {
+                        onClick = hapticClick {
                             isSharing.value = true
 
                         },
@@ -1214,14 +1215,14 @@ fun ComparatePage(
                 )
 
 
-                val incomeTotal = incomes.sumOf { it.first.value }
+                val incomeTotal = incomes.sumOf { it.first.roundedValue }
                 val incomeSegment = PieChartSegment(
                     stringResource(R.string.incomes),
                     value = incomeTotal.toFloat(),
                     colorResource(R.color.dark_green)
                 )
 
-                val expenseTotal = expenses.sumOf { it.first.value }
+                val expenseTotal = expenses.sumOf { it.first.roundedValue }
                 val expenseSegment = PieChartSegment(
                     stringResource(R.string.expenses),
                     value = expenseTotal.toFloat(),
@@ -1265,9 +1266,9 @@ fun ComparatePage(
 
                         val pairsExpense = groupedDateExpense[tempDate]?.toList().orEmpty()
 
-                        val totalIncome = pairsIncome.sumOf { it.first.value }
+                        val totalIncome = pairsIncome.sumOf { it.first.roundedValue }
 
-                        val totalExpense = pairsExpense.sumOf { it.first.value }
+                        val totalExpense = pairsExpense.sumOf { it.first.roundedValue }
 
                         pointsIncome.add(
                             DataPoint(
@@ -1303,9 +1304,9 @@ fun ComparatePage(
                             groupedDateExpenseMonthYear[YearMonth.from(tempDate)]?.toList()
                                 .orEmpty()
 
-                        val totalIncome = pairsIncome.sumOf { it.first.value }
+                        val totalIncome = pairsIncome.sumOf { it.first.roundedValue }
 
-                        val totalExpense = pairsExpense.sumOf { it.first.value }
+                        val totalExpense = pairsExpense.sumOf { it.first.roundedValue }
 
                         pointsIncome.add(
                             DataPoint(
@@ -1378,7 +1379,7 @@ fun ComparatePage(
 
                 if (!isSharing.value) {
                     Button(
-                        onClick = {
+                        onClick = hapticClick {
                             isSharing.value = true
 
                         },

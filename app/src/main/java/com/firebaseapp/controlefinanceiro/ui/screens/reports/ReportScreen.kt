@@ -184,7 +184,7 @@ fun ReportBody(
                 ) {
                     Text(category)
                     Spacer(Modifier.weight(1f))
-                    val total = pairs.sumOf { it.first.value }
+                    val total = pairs.sumOf { it.first.roundedValue }
                     Text(currencyFormat(total.toString()))
                 }
             }
@@ -225,7 +225,7 @@ fun ReportBody(
                 ) {
                     Text(category)
                     Spacer(Modifier.weight(1f))
-                    val total = pairs.sumOf { it.first.value }
+                    val total = pairs.sumOf { it.first.roundedValue }
                     Text(currencyFormat(total.toString()))
                 }
             }
@@ -251,7 +251,7 @@ fun ReportBody(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
 
-                val totalIncome = groupedIncome.values.sumOf { it -> it.sumOf { it.first.value } }
+                val totalIncome = groupedIncome.values.sumOf { it -> it.sumOf { it.first.roundedValue } }
 
                 Text(
                     stringResource(R.string.total_incomes),
@@ -267,7 +267,7 @@ fun ReportBody(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
 
-                val totalExpense = groupedExpense.values.sumOf { it -> it.sumOf { it.first.value } }
+                val totalExpense = groupedExpense.values.sumOf { it -> it.sumOf { it.first.roundedValue } }
 
                 Text(
                     stringResource(R.string.total_expenses),
@@ -287,8 +287,8 @@ fun ReportBody(
                     ReportDateFilter.MONTH -> stringResource(R.string.monthly_balance)
                     ReportDateFilter.YEAR -> stringResource(R.string.yearly_balance)
                 }
-                val totalIncome = groupedIncome.values.sumOf { it -> it.sumOf { it.first.value } }
-                val totalExpense = groupedExpense.values.sumOf { it -> it.sumOf { it.first.value } }
+                val totalIncome = groupedIncome.values.sumOf { it -> it.sumOf { it.first.roundedValue } }
+                val totalExpense = groupedExpense.values.sumOf { it -> it.sumOf { it.first.roundedValue } }
                 val totalBalance = totalIncome - totalExpense
                 Text(
                     balanceLabel,

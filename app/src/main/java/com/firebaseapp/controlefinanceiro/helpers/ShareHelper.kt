@@ -44,8 +44,8 @@ class ShareHelper(private val context: Context) {
             ReportDateFilter.MONTH -> context.getString(R.string.monthly_balance)
             ReportDateFilter.YEAR -> context.getString(R.string.yearly_balance)
         }
-        val totalIncome = groupedIncome.values.sumOf { it -> it.sumOf { it.first.value } }
-        val totalExpense = groupedExpense.values.sumOf { it -> it.sumOf { it.first.value } }
+        val totalIncome = groupedIncome.values.sumOf { it -> it.sumOf { it.first.roundedValue } }
+        val totalExpense = groupedExpense.values.sumOf { it -> it.sumOf { it.first.roundedValue } }
         val totalBalance = totalIncome - totalExpense
 
 
@@ -62,7 +62,7 @@ class ShareHelper(private val context: Context) {
             body += "\n\n"
         } else {
             groupedIncome.forEach { (category, pairs) ->
-                val total = pairs.sumOf { it.first.value }
+                val total = pairs.sumOf { it.first.roundedValue }
                 body += "$category: ${CurrencyHelper.currencyFormat(total.toString())}"
                 body += "\n"
             }
@@ -76,7 +76,7 @@ class ShareHelper(private val context: Context) {
             body += "\n\n"
         } else {
             groupedExpense.forEach { (category, pairs) ->
-                val total = pairs.sumOf { it.first.value }
+                val total = pairs.sumOf { it.first.roundedValue }
                 body += "$category: ${currencyFormat(total.toString())}"
                 body += "\n"
             }

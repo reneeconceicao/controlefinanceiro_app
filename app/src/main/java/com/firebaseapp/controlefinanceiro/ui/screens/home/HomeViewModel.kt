@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.firebaseapp.controlefinanceiro.data.entities.Word
 import com.firebaseapp.controlefinanceiro.data.entities.WordType
 import com.firebaseapp.controlefinanceiro.data.repositories.WordRepository
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
 import com.firebaseapp.controlefinanceiro.recurrency.calculateWordOccurrences
 import com.firebaseapp.controlefinanceiro.recurrency.findExceptions
 import com.firebaseapp.controlefinanceiro.helpers.toMonthYear
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
@@ -89,10 +91,10 @@ class HomeViewModel(private val wordRepository: WordRepository) : ViewModel() {
 
             val expenses =
                 occurrences.filter { it.first.type == WordType.Expense }
-                    .sumOf { it.first.value }
+                    .sumOf { it.first.roundedValue }
             val income =
                 occurrences.filter { it.first.type == WordType.Income }
-                    .sumOf { it.first.value }
+                    .sumOf { it.first.roundedValue }
             val total = income - expenses
 
             loading.value = false
@@ -327,3 +329,10 @@ data class Quintuple<A, B, C, D, E>(
     val fifth: E
 )
 
+fun BigDecimal.roundDecimals(hasDecimal: Boolean): BigDecimal {
+    return if (!hasDecimal) {
+        this.setScale(0, RoundingMode.DOWN)
+    } else {
+        this
+    }
+}

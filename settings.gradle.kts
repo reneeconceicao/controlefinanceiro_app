@@ -28,4 +28,4 @@ include(":app")
 include(":lucide_icons")
 
 project(":lucide_icons").projectDir =
-    file("../../Libs/LucideComposeIcons/compose_lucide_icons")
+    file("libs/LucideComposeIcons/compose_lucide_icons")

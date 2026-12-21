@@ -210,7 +210,7 @@ fun DetailsDialog(
                     }
 
                     Row() {
-                        Text("${stringResource(R.string.value)}: ${currencyFormat(it.value.toString())}")
+                        Text("${stringResource(R.string.value)}: ${currencyFormat(it.roundedValue.toString())}")
                     }
 
                     if (it.notes.isNotEmpty()) {

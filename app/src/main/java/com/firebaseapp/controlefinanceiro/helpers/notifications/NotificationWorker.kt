@@ -65,7 +65,7 @@ class NotificationWorker(private val appContext: Context, workerParams: WorkerPa
 
         // Apply the layouts to the notification.
         val customNotification = NotificationCompat.Builder(appContext, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.notification_icon)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(notificationLayout)
             .setShowWhen(false)

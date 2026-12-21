@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,11 +16,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -30,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,9 +72,14 @@ fun SettingsScreen(
 
     var showCurrencyDialog by rememberSaveable { mutableStateOf(false) }
 
+    val countries = stringArrayResource(R.array.reply_currency_entries)
+
+    val values = stringArrayResource(R.array.reply_currency_values)
+
+    val selectedIndex = values.indexOfFirst { it == currentCurrency }
+
     if (showCurrencyDialog) {
-        val countries = stringArrayResource(R.array.reply_currency_entries)
-        val values = stringArrayResource(R.array.reply_currency_values)
+
 
         BasicAlertDialog(onDismissRequest = { showCurrencyDialog = false }) {
             Column(
@@ -76,9 +90,8 @@ fun SettingsScreen(
                     )
                     //.verticalScroll(rememberScrollState())
                     .fillMaxWidth()
-
+                    .fillMaxHeight(0.9f)
                     .padding(vertical = paddingTiny())
-                    .padding(start = paddingSmall())
             ) {
 
                 Row(
@@ -88,14 +101,23 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        "Select the default currency",
+                        stringResource(R.string.default_currency),
                         Modifier.padding(paddingSmall()),
                         fontWeight = FontWeight.Bold,
                     )
                 }
+
+                HorizontalDivider()
+
+                val listState = rememberLazyListState(
+                    initialFirstVisibleItemIndex = selectedIndex
+                )
+
                 LazyColumn(
                     modifier = Modifier
-                        .weight(1f)
+                        .weight(0.8f)
+                        .padding(start = paddingSmall()),
+                    state = listState
                 ) {
                     itemsIndexed(countries.toList()) { index, country ->
                         val value = values[index]
@@ -110,20 +132,37 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
 
+
+                            if (value == currentCurrency) {
+                                Icon(
+                                    imageVector = Icons.Default.RadioButtonChecked,
+                                    null,
+                                    Modifier
+                                        .padding(start = paddingTiny()),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.RadioButtonUnchecked,
+                                    null,
+                                    Modifier
+                                        .padding(start = paddingTiny())
+                                )
+                            }
+                            Spacer(Modifier.padding(end = paddingSmall()))
                             Text(
                                 country,
-                                fontWeight = if (value == currentCurrency) FontWeight.Bold else FontWeight.Normal
+                                //fontWeight = if (value == currentCurrency) FontWeight.Bold else FontWeight.Normal
                             )
-                            Spacer(Modifier.weight(1f))
-                            if (value == currentCurrency) {
-                                Icon(imageVector = Icons.Default.Check, null)
-                            }
+
+
                         }
 
                     }
 
                 }
 
+                HorizontalDivider()
                 Spacer(Modifier.height(paddingSmall()))
 
                 Row(
@@ -133,7 +172,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Button(onClick = { showCurrencyDialog = false }) {
-                        Text(stringResource(R.string.cancel))
+                        Text(stringResource(R.string.close))
                     }
                 }
 
@@ -176,7 +215,6 @@ fun SettingsScreen(
                 )
             }
 
-
             HorizontalDivider()
             Box(
                 Modifier
@@ -184,14 +222,25 @@ fun SettingsScreen(
                     .clickable {
                         showCurrencyDialog = true
                     }) {
-                Text(
-                    "Edit currency",
+                Row(
                     Modifier
                         .padding(paddingSmall())
-                        .padding(start = paddingSmall())
+                        .padding(horizontal = paddingSmall())
                         //.padding(bottom = paddingSmall())
                         .fillMaxWidth()
-                )
+                ) {
+                    Text(
+                        stringResource(R.string.default_currency),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    val index = values.indexOfFirst { it == currentCurrency }
+                    val currency = countries[index]
+                    Text(
+                        currency,
+                        fontSize = 14.sp
+                    )
+                }
+
             }
 
             HorizontalDivider()
