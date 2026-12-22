@@ -1,5 +1,6 @@
 package com.firebaseapp.controlefinanceiro.ui.screens.graphics
 
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -109,12 +110,6 @@ fun GraphicsScreen(
         Column(
             modifier = Modifier.fillMaxWidth()
         ) {
-//            Text(
-//                text = stringResource(R.string.charts),
-//                Modifier
-//                    .padding(paddingDefault()),
-//                fontSize = 24.sp,
-//            )
 
             GraphicsHeader(
                 onChangeToAllFilter = {
@@ -268,7 +263,9 @@ fun GraphicsFilterChips(
     onChangeToSummary: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(paddingDefault()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -428,32 +425,6 @@ fun PeriodFilterChips(
             shape = RoundedCornerShape(paddingExtraLarge())
         )
 
-//        FilterChip(
-//            onClick = {
-//                selected = 2
-//                onChangeToPeriodFilter()
-//            },
-//            label = {
-//                Text(
-//                    stringResource(R.string.period),
-//                    Modifier.padding(paddingSmall()),
-//                    fontSize = 16.sp
-//                )
-//            },
-//            selected = selected == 2,
-//            leadingIcon = if (selected == 2) {
-//                {
-//                    Icon(
-//                        imageVector = Icons.Filled.Done,
-//                        contentDescription = "",
-//                        modifier = Modifier.size(FilterChipDefaults.IconSize)
-//                    )
-//                }
-//            } else {
-//                null
-//            },
-//            shape = RoundedCornerShape(paddingExtraLarge())
-//        )
     }
 }
 
@@ -634,7 +605,7 @@ fun ExpensePage(
     val groupedDateExpense = graphicsUiState.list
         .filter { it.first.type == WordType.Expense }
         .groupBy {
-            it.first.date
+            it.first.date.toLocalDate()
         }
 
     val groupedDateExpenseMonthYear = graphicsUiState.list
@@ -712,6 +683,7 @@ fun ExpensePage(
                 )
 
                 var pieChartSegmentsExpenses = mutableListOf<PieChartSegment>()
+
                 groupedExpense.forEach { (category, pairs) ->
                     val total = pairs.sumOf { it.first.roundedValue }
                     val segment = PieChartSegment(
@@ -741,13 +713,13 @@ fun ExpensePage(
 
                 var points = mutableListOf<DataPoint>()
 
-                var tempDate = fromDate
+                var tempDate = fromDate.toLocalDate()
 
                 var count = 1.0f
 
                 if (graphicsUiState.currentFilter == GraphicsDateFilter.MONTH) {
 
-                    while (tempDate.toLocalDate() <= toDate.toLocalDate()) {
+                    while (tempDate <= toDate.toLocalDate()) {
 
                         val pairs = groupedDateExpense[tempDate]?.toList().orEmpty()
 
@@ -769,7 +741,7 @@ fun ExpensePage(
 
                 if (graphicsUiState.currentFilter == GraphicsDateFilter.YEAR) {
 
-                    while (tempDate.toLocalDate() <= toDate.toLocalDate()) {
+                    while (tempDate <= toDate.toLocalDate()) {
 
                         val pairs =
                             groupedDateExpenseMonthYear[YearMonth.from(tempDate)]?.toList()
@@ -876,7 +848,7 @@ fun IncomePage(
     val groupedDateIncome = graphicsUiState.list
         .filter { it.first.type == WordType.Income }
         .groupBy {
-            it.first.date
+            it.first.date.toLocalDate()
         }
 
     val groupedDateIncomeMonthYear = graphicsUiState.list
@@ -985,13 +957,13 @@ fun IncomePage(
 
                 var points = mutableListOf<DataPoint>()
 
-                var tempDate = fromDate
+                var tempDate = fromDate.toLocalDate()
 
                 var count = 1.0f
 
                 if (graphicsUiState.currentFilter == GraphicsDateFilter.MONTH) {
 
-                    while (tempDate.toLocalDate() <= toDate.toLocalDate()) {
+                    while (tempDate <= toDate.toLocalDate()) {
 
                         val pairs = groupedDateIncome[tempDate]?.toList().orEmpty()
 
@@ -1013,7 +985,7 @@ fun IncomePage(
 
                 if (graphicsUiState.currentFilter == GraphicsDateFilter.YEAR) {
 
-                    while (tempDate.toLocalDate() <= toDate.toLocalDate()) {
+                    while (tempDate <= toDate.toLocalDate()) {
 
                         val pairs =
                             groupedDateIncomeMonthYear[YearMonth.from(tempDate)]?.toList()
@@ -1120,7 +1092,7 @@ fun ComparatePage(
     val groupedDateIncome = graphicsUiState.list
         .filter { it.first.type == WordType.Income }
         .groupBy {
-            it.first.date
+            it.first.date.toLocalDate()
         }
 
     val groupedDateIncomeMonthYear = graphicsUiState.list
@@ -1132,7 +1104,7 @@ fun ComparatePage(
     val groupedDateExpense = graphicsUiState.list
         .filter { it.first.type == WordType.Expense }
         .groupBy {
-            it.first.date
+            it.first.date.toLocalDate()
         }
 
     val groupedDateExpenseMonthYear = graphicsUiState.list
@@ -1254,13 +1226,13 @@ fun ComparatePage(
 
                 var pointsExpense = mutableListOf<DataPoint>()
 
-                var tempDate = fromDate
+                var tempDate = fromDate.toLocalDate()
 
                 var count = 1.0f
 
                 if (graphicsUiState.currentFilter == GraphicsDateFilter.MONTH) {
 
-                    while (tempDate.toLocalDate() <= toDate.toLocalDate()) {
+                    while (tempDate <= toDate.toLocalDate()) {
 
                         val pairsIncome = groupedDateIncome[tempDate]?.toList().orEmpty()
 
@@ -1294,7 +1266,7 @@ fun ComparatePage(
 
                 if (graphicsUiState.currentFilter == GraphicsDateFilter.YEAR) {
 
-                    while (tempDate.toLocalDate() <= toDate.toLocalDate()) {
+                    while (tempDate <= toDate.toLocalDate()) {
 
                         val pairsIncome =
                             groupedDateIncomeMonthYear[YearMonth.from(tempDate)]?.toList()

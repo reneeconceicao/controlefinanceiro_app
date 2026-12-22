@@ -16,6 +16,9 @@
 
 package com.firebaseapp.controlefinanceiro.data.entities
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.mapSaver
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 

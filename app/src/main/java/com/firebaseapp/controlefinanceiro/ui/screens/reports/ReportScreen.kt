@@ -182,8 +182,8 @@ fun ReportBody(
                         .fillMaxWidth()
                         .padding(start = paddingDefault(), end = paddingSmall())
                 ) {
-                    Text(category)
-                    Spacer(Modifier.weight(1f))
+                    Text(category, modifier = Modifier.weight(1f))
+
                     val total = pairs.sumOf { it.first.roundedValue }
                     Text(currencyFormat(total.toString()))
                 }
@@ -223,8 +223,7 @@ fun ReportBody(
                         .fillMaxWidth()
                         .padding(start = paddingDefault(), end = paddingSmall())
                 ) {
-                    Text(category)
-                    Spacer(Modifier.weight(1f))
+                    Text(category, modifier = Modifier.weight(1f))
                     val total = pairs.sumOf { it.first.roundedValue }
                     Text(currencyFormat(total.toString()))
                 }
@@ -592,27 +591,7 @@ fun ReportPeriodSelector(
 
                     Icon(Icons.Default.EditCalendar, null)
                 }
-//                Text(
-//                    dateToDateWeekString(reportUiState.fromDatePeriod),
-//                    Modifier
-//                        .padding(paddingDefault())
-//                        .clickable {
-//                            showFromDatePicker = true
-//                        },
-//                    fontSize = 18.sp,
-//                    fontWeight = FontWeight.Bold
-//                )
-//
-//                Text(
-//                    dateToDateWeekString(reportUiState.toDatePeriod),
-//                    Modifier
-//                        .padding(paddingDefault())
-//                        .clickable {
-//                            showToDatePicker = true
-//                        },
-//                    fontSize = 18.sp,
-//                    fontWeight = FontWeight.Bold
-//                )
+
             }
         }
 

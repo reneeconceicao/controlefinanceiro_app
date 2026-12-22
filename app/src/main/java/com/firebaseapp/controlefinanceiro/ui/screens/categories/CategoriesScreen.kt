@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
@@ -69,7 +71,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.work.impl.utils.forTag
 import com.firebaseapp.controlefinanceiro.R
 import com.firebaseapp.controlefinanceiro.data.entities.Category
 import com.firebaseapp.controlefinanceiro.data.entities.CategoryType
@@ -199,6 +200,7 @@ fun CategoriesList(
                     )
                     .padding(vertical = paddingTiny(), horizontal = paddingDefault())
             ) {
+
                 currentCategory?.let {
 
                     Column(
@@ -207,6 +209,19 @@ fun CategoriesList(
                             .padding(vertical = paddingDefault()),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+
+                        Box(Modifier.fillMaxWidth()) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                "",
+                                Modifier
+                                    .align(Alignment.TopEnd)
+                                    .clickable(interactionSource = null, indication = null) {
+                                        showOptions = false
+                                    }
+                            )
+                        }
+
                         CategoryContainer(
                             categoryIcon = it.categoryIcon,
                             color = ColorsHelper(context).colorByName(it.categoryColor)
@@ -453,16 +468,15 @@ fun CategoriesList(
                                     category.categoryName,
                                     Modifier
                                         .padding(paddingDefault())
-
+                                        .weight(1f)
                                         .padding(vertical = paddingSmall()),
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
 
                                     )
 
-                                Spacer(Modifier.weight(1f))
-
                                 Icon(
+
                                     imageVector = Icons.Default.DragHandle,
                                     contentDescription = null,
                                     modifier = Modifier

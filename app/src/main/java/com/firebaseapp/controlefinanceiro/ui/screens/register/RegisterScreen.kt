@@ -861,6 +861,6 @@ fun CategoryItemSelection(
                 )
             }
         }
-        Text(category.categoryName.trim(), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Text(category.categoryName.trim(), Modifier.fillMaxWidth(), maxLines = 2, textAlign = TextAlign.Center)
     }
 }

@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.firebaseapp.controlefinanceiro.charts.data.PieChartSegment
 import com.firebaseapp.controlefinanceiro.charts.style.ChartStyle
+import com.firebaseapp.controlefinanceiro.defaults.paddingTiny
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
 import kotlin.math.*
 
 /**
@@ -280,12 +282,31 @@ fun PieChart(
                             style = style.legendTextStyle,
                             modifier = Modifier.weight(1f)
                         )
-                        Text(
-                            text = "%.1f%%".format((segment.value / total) * 100),
-                            style = style.legendTextStyle,
-                            textAlign = TextAlign.End
-                        )
+
+                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+
+                            Text(
+                                text = "%.2f".format(segment.value ),
+                                //text = CurrencyHelper.currencyFormat(segment.value.toString()),
+                                style = style.tooltipTextStyle,
+                                textAlign = TextAlign.Start,
+                            )
+
+                            Spacer(Modifier.weight(1f))
+
+                            Text(
+                                text = "%.1f%%".format((segment.value / total) * 100),
+                                style = style.legendTextStyle,
+                                textAlign = TextAlign.End,
+                                fontWeight = FontWeight.SemiBold
+                            )
+
+
+                        }
+
+
                     }
+
                 }
             }
         }

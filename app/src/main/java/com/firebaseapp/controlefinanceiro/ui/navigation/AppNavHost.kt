@@ -198,7 +198,7 @@ fun AppNavHost(navController: NavHostController, startRoute: String) {
                 navigateAddCategory = {
                     navController.navigate("${AppDestination.REGISTER_CATEGORY.route}/${it}")
                 },
-                navigateToEditCategory = {
+                navigateToEditCategory = { id ->
                     navController.navigate("${AppDestination.EDIT_CATEGORY.route}/${id}")
                 },
                 navigateBack = { navController.popBackStack() },
