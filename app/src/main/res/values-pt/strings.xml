@@ -87,5 +87,7 @@
     <string name="ok">OK</string>
     <string name="default_currency">Moeda padrão</string>
     <string name="close">Fechar</string>
+    <string name="defaults">Padrões</string>
+    <string name="vibrate">Vibrar</string>
 
 </resources>

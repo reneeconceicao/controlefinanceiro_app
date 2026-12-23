@@ -87,6 +87,8 @@
     <string name="ok">OK</string>
     <string name="default_currency">Moneda predeterminaday</string>
     <string name="close">Cerrar</string>
+    <string name="defaults">Valores predeterminados</string>
+    <string name="vibrate">Vibrar</string>
 
 
 </resources>

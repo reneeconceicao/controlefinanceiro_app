@@ -88,6 +88,8 @@
     <string name="ok">OK</string>
     <string name="default_currency">Default currency</string>
     <string name="close">Close</string>
+    <string name="defaults">Defaults</string>
+    <string name="vibrate">Vibrate</string>
 
 
 </resources>

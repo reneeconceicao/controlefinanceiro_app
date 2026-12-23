@@ -82,6 +82,7 @@ import com.firebaseapp.controlefinanceiro.helpers.ColorsHelper
 import com.firebaseapp.controlefinanceiro.ui.ViewModelProviders
 import com.firebaseapp.controlefinanceiro.ui.components.hapticClick
 import com.firebaseapp.controlefinanceiro.ui.screens.home.CategoryContainer
+import com.firebaseapp.controlefinanceiro.ui.screens.home.DetailsDialog
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -186,133 +187,28 @@ fun CategoriesList(
     val context = LocalContext.current
     val expenseList = categoriesUiState.expenseList
     val incomeList = categoriesUiState.incomeList
-    var currentCategory: Category? by remember { mutableStateOf(null) }
+    var currentCategoryId: Int? by rememberSaveable { mutableStateOf(null) }
     var showDelete by rememberSaveable { mutableStateOf(false) }
     var showOptions by rememberSaveable { mutableStateOf(false) }
 
     if (showOptions) {
-        BasicAlertDialog(onDismissRequest = { showOptions = false }) {
-            Column(
-                modifier = Modifier
-                    .background(
-                        MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(paddingDefault())
-                    )
-                    .padding(vertical = paddingTiny(), horizontal = paddingDefault())
-            ) {
 
-                currentCategory?.let {
-
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = paddingDefault()),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-
-                        Box(Modifier.fillMaxWidth()) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                "",
-                                Modifier
-                                    .align(Alignment.TopEnd)
-                                    .clickable(interactionSource = null, indication = null) {
-                                        showOptions = false
-                                    }
-                            )
-                        }
-
-                        CategoryContainer(
-                            categoryIcon = it.categoryIcon,
-                            color = ColorsHelper(context).colorByName(it.categoryColor)
-                        )
-
-                        Text(
-                            it.categoryName
-                        )
-                    }
-
+        currentCategoryId?.let { categoryId ->
+            CategoryDetailsDialog(
+                context = context,
+                categoryId = categoryId,
+                onEdit = { category ->
+                    onEditNavigate(category)
+                    currentCategoryId = null
+                },
+                onDelete = { category ->
+                    onDelete(category)
+                    currentCategoryId = null
+                },
+                onDismissRequest = {
+                    showOptions = false
                 }
-
-                Spacer(Modifier.height(paddingTiny()))
-
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = paddingDefault()),
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-
-                    Button(
-                        onClick = {
-                            showOptions = false
-                            showDelete = true
-                        },
-                        colors = ButtonColors(
-                            containerColor = Color.Red,
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.LightGray,
-                            disabledContentColor = Color.Black
-                        )
-                    ) {
-                        Text(stringResource(R.string.delete))
-                    }
-
-                    Button(onClick = {
-                        showOptions = false
-                        currentCategory?.let {
-                            onEditNavigate(it)
-                        }
-
-                    }) {
-                        Text(stringResource(R.string.edit))
-                    }
-
-
-                }
-            }
-
-        }
-    }
-
-    if (showDelete) {
-        BasicAlertDialog(onDismissRequest = { showDelete = false }) {
-            Column(
-                modifier = Modifier
-                    .background(
-                        MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(paddingDefault())
-                    )
-                    .padding(vertical = paddingTiny(), horizontal = paddingDefault())
-            ) {
-                Text(
-                    stringResource(R.string.are_you_sure_you_want_to_delete), Modifier
-                        .padding(paddingDefault())
-                        .fillMaxWidth(), textAlign = TextAlign.Start
-                )
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = paddingDefault()),
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-                    Button(onClick = {
-                        showDelete = false
-                    }) {
-                        Text(stringResource(R.string.cancel))
-                    }
-
-                    Button(onClick = {
-                        currentCategory?.let {
-                            onDelete(it)
-                        }
-                        showDelete = false
-                    }) {
-                        Text(stringResource(R.string.delete))
-                    }
-                }
-            }
-
+            )
         }
     }
 
@@ -403,21 +299,6 @@ fun CategoriesList(
             }
 
         } else {
-//            val draggableItems by remember {
-//                derivedStateOf { target.size }
-//            }
-//            val stateList = rememberLazyListState()
-//
-//            val dragDropState =
-//                rememberDragDropState(
-//                    lazyListState = stateList,
-//                    draggableItemsNum = draggableItems,
-//                    onMove = { fromIndex, toIndex ->
-//                        target = target.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-//                    },
-//                    onDragEnd = {
-//                        onChangePosition(target)
-//                    })
 
             val lazyListState = rememberLazyListState()
 
@@ -438,7 +319,7 @@ fun CategoriesList(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable(interactionSource = null, indication = null) {
-                                    currentCategory = category
+                                    currentCategoryId = category.id
                                     showOptions = true
                                 }
 

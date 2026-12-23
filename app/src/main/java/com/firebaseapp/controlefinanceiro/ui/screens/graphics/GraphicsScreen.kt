@@ -698,7 +698,7 @@ fun ExpensePage(
                     PieChart(
                         segments = pieChartSegmentsExpenses.sortedByDescending { it.value },
                         modifier = Modifier
-                            .fillMaxWidth(0.7f),
+                            .fillMaxWidth(),
                         donut = true,
                         donutRatio = 0.6f,
                     )
@@ -790,10 +790,10 @@ fun ExpensePage(
                         ) else stringResource(R.string.months),
                         yAxisTitle = "${stringResource(R.string.value)} ($currencySymbol)",
                         smoothCurve = false,
-                        showPoints = false,
+                        showPoints = true,
                         fillArea = true,
                         showGrid = false,
-                        showTooltip = false
+                        showTooltip = true
                     )
                 } else {
                     Box(contentAlignment = Alignment.Center) {
@@ -810,7 +810,6 @@ fun ExpensePage(
                             isSharing.value = true
 
                         },
-                        modifier = Modifier.padding(top = paddingLarge())
                     ) {
                         Text(stringResource(R.string.share))
                     }
@@ -1034,10 +1033,10 @@ fun IncomePage(
                         ) else stringResource(R.string.months),
                         yAxisTitle = "${stringResource(R.string.value)} ($currencySymbol)",
                         smoothCurve = false,
-                        showPoints = false,
+                        showPoints = true,
                         fillArea = true,
                         showGrid = false,
-                        showTooltip = false
+                        showTooltip = true
                     )
                 } else {
                     Box(contentAlignment = Alignment.Center) {
@@ -1056,7 +1055,6 @@ fun IncomePage(
                             isSharing.value = true
 
                         },
-                        modifier = Modifier.padding(top = paddingLarge())
                     ) {
                         Text(stringResource(R.string.share))
                     }
@@ -1337,7 +1335,7 @@ fun ComparatePage(
                         showPoints = false,
                         fillArea = true,
                         showGrid = false,
-                        showTooltip = false,
+                        showTooltip = true,
 
                         )
                 } else {

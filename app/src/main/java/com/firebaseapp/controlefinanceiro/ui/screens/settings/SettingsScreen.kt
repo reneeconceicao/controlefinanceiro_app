@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -21,10 +22,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
@@ -191,10 +195,14 @@ fun SettingsScreen(
     ) {
 
         Text(
-            "Categories",
-            Modifier.padding(paddingDefault()),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp
+            stringResource(R.string.defaults),
+            Modifier
+                .padding(horizontal = paddingDefault())
+                .padding(top = paddingDefault())
+                .padding(bottom = paddingSmall()),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 18.sp,
+            color = MaterialTheme.colorScheme.primary
         )
 
         Card(Modifier.fillMaxWidth()) {
@@ -204,15 +212,29 @@ fun SettingsScreen(
                     .clickable {
                         navigateToCategories()
                     }) {
-                Text(
-                    stringResource(R.string.categories),
-                    Modifier
-                        .padding(paddingSmall())
-                        .padding(start = paddingSmall())
-                        .padding(top = paddingSmall())
-                        .fillMaxWidth()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
 
-                )
+//                    Icon(
+//                        imageVector = Icons.Outlined.Category,
+//                        null,
+//                        Modifier.padding(start = paddingSmall()).padding(top = paddingSmall()),
+//                    )
+//
+//                    Spacer(Modifier.width(paddingSmall()))
+
+                    Text(
+                        stringResource(R.string.categories),
+                        Modifier
+                            .padding(paddingSmall())
+                            .padding(top = paddingSmall())
+                            .padding(start = paddingSmall())
+                    )
+
+
+//
+
+
+                }
             }
 
             HorizontalDivider()
@@ -249,7 +271,7 @@ fun SettingsScreen(
                 Box(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Haptic",
+                            stringResource(R.string.vibrate),
                             Modifier
                                 .padding(paddingSmall())
                                 .padding(start = paddingSmall())

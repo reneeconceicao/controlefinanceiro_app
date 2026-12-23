@@ -15,12 +15,15 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.firebaseapp.controlefinanceiro.charts.components.drawGrid
@@ -29,6 +32,8 @@ import com.firebaseapp.controlefinanceiro.charts.data.DataSeries
 import com.firebaseapp.controlefinanceiro.charts.style.ChartStyle
 import com.firebaseapp.controlefinanceiro.defaults.paddingDefault
 import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
+import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
+import kotlin.math.roundToInt
 
 /**
  * Composable pour afficher un graphique en courbe
@@ -59,8 +64,8 @@ fun LineChart(
         axisColor = Color.DarkGray,
         legendTextStyle = TextStyle(
             color = MaterialTheme.colorScheme.onBackground,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 14.sp,
+
         ),
         axisLabelStyle = TextStyle(
             color = MaterialTheme.colorScheme.onBackground,
@@ -116,7 +121,10 @@ fun LineChart(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .aspectRatio(1f)
+            .padding(16.dp)
+            .padding(start = paddingDefault())
+            .padding(top = paddingDefault()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Titre du graphique
@@ -259,6 +267,9 @@ fun LineChart(
                     // Dessiner les points
                     if (showPoints) {
                         for (point in points) {
+                            if (point.y <= 0) {
+                                continue
+                            }
                             val x = ((point.x - xMin) / (xMax - xMin)) * chartWidth
                             val y = chartHeight - ((point.y - yMin) / (yMax - yMin)) * chartHeight * animatedProgress.value
 
@@ -368,44 +379,7 @@ fun LineChart(
                 )
             }
 
-            // Tooltip
-            if (showTooltip && selectedPoint != null && tooltipPosition != null) {
-                Surface(
-                    modifier = Modifier
-                        .offset(
-                            x = tooltipPosition!!.x.dp - 75.dp,
-                            y = tooltipPosition!!.y.dp - 70.dp
-                        )
-                        .width(150.dp),
-                    color = style.tooltipBackgroundColor,
-                    shadowElevation = style.tooltipShadowElevation,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(style.tooltipCornerRadius)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(style.tooltipPadding),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = selectedPoint!!.second.name,
-                            style = style.tooltipTextStyle.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = "X: ${selectedPoint!!.first.label}",
-                                style = style.tooltipTextStyle
-                            )
-                            Text(
-                                text = "Y: ${selectedPoint!!.first.y}",
-                                style = style.tooltipTextStyle
-                            )
-                        }
-                    }
-                }
-            }
+
 
             // Afficher le titre de l'axe Y
             if (yAxisTitle != null) {
@@ -440,10 +414,79 @@ fun LineChart(
                     )
                 }
             }
+
+            // Tooltip
+            if (showTooltip && selectedPoint != null && tooltipPosition != null) {
+
+                val density = LocalDensity.current
+
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    val tooltipWidth = 150.dp
+                    val tooltipHeight = 90.dp
+
+                    val tooltipWidthPx = with(density) { tooltipWidth.toPx() }
+                    val tooltipHeightPx = with(density) { tooltipHeight.toPx() }
+
+                    val maxX = constraints.maxWidth.toFloat()
+                    val maxY = constraints.maxHeight.toFloat()
+
+                    val x = (tooltipPosition!!.x - tooltipWidthPx / 2)
+                        .coerceIn(0f, (maxX - tooltipWidthPx).coerceAtLeast(0f))
+
+                    // Prioriza mostrar acima do ponto.
+                    // Se não houver espaço, mostra abaixo.
+                    val y = if (tooltipPosition!!.y >= tooltipHeightPx + 12.dp.value * density.density) {
+                        tooltipPosition!!.y - tooltipHeightPx - with(density) { 12.dp.toPx() }
+                    } else {
+                        tooltipPosition!!.y + with(density) { 12.dp.toPx() }
+                    }.coerceIn(0f, (maxY - tooltipHeightPx).coerceAtLeast(0f))
+
+                    Surface(
+                        modifier = Modifier
+                            .offset {
+                                IntOffset(
+                                    x.roundToInt(),
+                                    y.roundToInt()
+                                )
+                            }
+                            .width(tooltipWidth),
+                        color = style.tooltipBackgroundColor,
+                        shadowElevation = style.tooltipShadowElevation,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                            style.tooltipCornerRadius
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(style.tooltipPadding),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = selectedPoint!!.second.name,
+                                style = style.tooltipTextStyle.copy(
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = "${selectedPoint!!.first.x.toInt()} - ${
+                                    CurrencyHelper.currencyFormat(
+                                        selectedPoint!!.first.y.toString()
+                                    )
+                                }",
+                                style = style.tooltipTextStyle
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // Légende
-        if (showLegend && dataSeries.size > 1) {
+        if (showLegend && dataSeries.isNotEmpty()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -457,8 +500,8 @@ fun LineChart(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(16.dp)
-                                .background(series.color, shape = androidx.compose.foundation.shape.CircleShape)
+                                .size(paddingDefault())
+                                .background(series.color, shape = RectangleShape)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
@@ -466,6 +509,7 @@ fun LineChart(
                             style = style.legendTextStyle
                         )
                     }
+                    Spacer(Modifier.width(paddingSmall()))
                 }
             }
         }

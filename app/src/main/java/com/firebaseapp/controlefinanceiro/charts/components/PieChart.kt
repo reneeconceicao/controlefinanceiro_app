@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.firebaseapp.controlefinanceiro.charts.data.PieChartSegment
 import com.firebaseapp.controlefinanceiro.charts.style.ChartStyle
+import com.firebaseapp.controlefinanceiro.defaults.paddingSmall
 import com.firebaseapp.controlefinanceiro.defaults.paddingTiny
 import com.firebaseapp.controlefinanceiro.helpers.CurrencyHelper
 import kotlin.math.*
@@ -84,7 +86,7 @@ fun PieChart(
     }
 
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -101,6 +103,7 @@ fun PieChart(
         // Graphique circulaire
         Box(
             modifier = Modifier
+                .fillMaxWidth(0.7f)
                 .aspectRatio(1f)
                 .padding(16.dp)
         ) {
@@ -245,7 +248,7 @@ fun PieChart(
                             style = style.tooltipTextStyle.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
-                            text = segment.value.toString(),
+                            text = CurrencyHelper.currencyFormat(segment.value.toString()),
                             style = style.tooltipTextStyle
                         )
                         Text(
@@ -269,40 +272,48 @@ fun PieChart(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(16.dp)
-                                .background(segment.color)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = segment.label,
-                            style = style.legendTextStyle,
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-
-                            Text(
-                                text = "%.2f".format(segment.value ),
-                                //text = CurrencyHelper.currencyFormat(segment.value.toString()),
-                                style = style.tooltipTextStyle,
-                                textAlign = TextAlign.Start,
+                        Row(modifier = Modifier.weight(1f)) {
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .background(segment.color)
                             )
-
-                            Spacer(Modifier.weight(1f))
-
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "%.1f%%".format((segment.value / total) * 100),
+                                text = segment.label,
                                 style = style.legendTextStyle,
-                                textAlign = TextAlign.End,
-                                fontWeight = FontWeight.SemiBold
+                                modifier = Modifier.padding(end = paddingSmall())
                             )
-
-
                         }
+
+
+                        //Spacer(Modifier.weight(1f))
+
+                        Text(
+                            text = "${CurrencyHelper.currencyFormat(segment.value.toString())} (${"%.1f%%".format((segment.value / total) * 100)})",
+                            //text = CurrencyHelper.currencyFormat(segment.value.toString()),
+                            style = style.legendTextStyle,
+                            textAlign = TextAlign.Start,
+                        )
+
+//                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+//
+//
+//
+//
+//
+////                            Text(
+////                                text = "%.1f%%".format((segment.value / total) * 100),
+////                                style = style.legendTextStyle,
+////                                textAlign = TextAlign.End,
+////                            )
+//
+//
+//
+//                        }
 
 
                     }
